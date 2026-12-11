@@ -1,0 +1,20 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Aturan Poin — Portal Admin | Beauty Bank{% endblock %}
+{% block page_heading %}Poin{% endblock %}
+{% block page_subheading %}Aturan tarif poin per kg — perubahan berlaku untuk setoran baru saja (snapshot transaksi lama tetap){% endblock %}
+
+{% block portal_content %}
+<div class="bb-card" style="max-width:680px;">
+  <h2 class="card-title-bb mb-3">Aturan poin per kg</h2>
+  <form method="post" action="{{ url_for('admin.points') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for m in materials %}
+      <div class="mb-3">
+        <label for="rate_{{ m }}" class="form-label-bb">{{ m }} (poin/kg)</label>
+        <input type="number" min="1" id="rate_{{ m }}" name="rate_{{ m }}" value="{{ rates[m] }}" class="bb-input" required>
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn-bb-primary">Simpan aturan</button>
+  </form>
+</div>
+{% endblock %}

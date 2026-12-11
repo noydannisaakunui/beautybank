@@ -1,0 +1,98 @@
+{% extends 'pengepul/base_pengepul.html' %}
+{% block title %}Akun Pengepul — Portal Pengepul | Beauty Bank{% endblock %}
+{% block page_heading %}Akun Usaha{% endblock %}
+{% block page_subheading %}Profil usaha &amp; ringkasan operasional Pengepul{% endblock %}
+
+{% block portal_content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Jemput selesai</div>
+      <div class="stat-value">{{ completed_pickups }}</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Total berat terkumpul</div>
+      <div class="stat-value">{{ total_collected_weight|weight_id }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="bb-card mb-4">
+  <h2 class="card-title-bb mb-3">Profil usaha pengepul</h2>
+  <form method="post" action="{{ url_for('pengepul.akun') }}" class="row g-3">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-6">
+      <label class="form-label-bb">Nama usaha</label>
+      <input type="text" name="business_name" value="{{ profile.business_name }}" class="bb-input" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-bb">Penanggung jawab</label>
+      <input type="text" name="pic_name" value="{{ profile.pic_name }}" class="bb-input" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-bb">No. HP</label>
+      <input type="text" name="phone" value="{{ profile.phone }}" class="bb-input">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-bb">E-mail (akun login)</label>
+      <input type="email" value="{{ current_user.email }}" class="bb-input" disabled>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-bb">Alamat gudang</label>
+      <input type="text" name="warehouse_address" value="{{ profile.warehouse_address }}" class="bb-input">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-bb">Area operasi</label>
+      <input type="text" name="operating_area" value="{{ profile.operating_area }}" class="bb-input">
+    </div>
+    <div class="col-12">
+      <div class="form-label-bb">Material yang dikumpulkan</div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for mat in materials %}
+          <label class="chip" style="gap:0.35rem;">
+            <input type="checkbox" name="materials" value="{{ mat }}" {{ 'checked' if mat in profile.accepted_materials }}>
+            <span>{{ mat }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-12">
+      <button type="submit" class="btn-bb-primary">Simpan perubahan</button>
+    </div>
+  </form>
+</div>
+
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Riwayat setoran ditangani</h2>
+  {% if handled_deposits %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Penyetor</th>
+            <th>Material</th>
+            <th>Berat</th>
+            <th>Tanggal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in handled_deposits %}
+            <tr>
+              <td class="fw-bold">#{{ d.deposit_code }}</td>
+              <td>{{ d.user.name }}</td>
+              <td>{{ d.material }}</td>
+              <td>{{ d.actual_weight|weight_id }}</td>
+              <td>{{ d.created_at|date_id }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada riwayat setoran.</p>
+  {% endif %}
+</div>
+{% endblock %}

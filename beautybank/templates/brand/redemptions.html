@@ -1,0 +1,49 @@
+{% extends 'brand/base_brand.html' %}
+{% block title %}Penukaran Voucher — Portal Brand | Beauty Bank{% endblock %}
+{% block page_heading %}Penukaran{% endblock %}
+{% block page_subheading %}Daftar penukaran voucher oleh penyetor untuk {{ profile.brand_name }}{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Riwayat penukaran voucher</h2>
+  {% if redemptions %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Kode Voucher</th>
+            <th>Voucher</th>
+            <th>Pengguna</th>
+            <th>Tanggal</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in redemptions %}
+            <tr>
+              <td class="fw-bold">{{ item.voucher_code }}</td>
+              <td>{{ item.reward.name }}</td>
+              <td>{{ item.user.name }}</td>
+              <td>{{ item.redeemed_at|date_id }}</td>
+              <td><span class="badge-bb {{ item.status|badge_class }}">{{ item.status }}</span></td>
+              <td>
+                {% if item.status == 'Belum digunakan' %}
+                  <form method="post" action="{{ url_for('brand.use_redemption', redemption_id=item.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-bb-primary btn-bb-sm">Tandai digunakan</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted-bb" style="font-size:12px;">Selesai</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada voucher yang ditukarkan pengguna.</p>
+  {% endif %}
+</div>
+{% endblock %}

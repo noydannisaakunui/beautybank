@@ -1,0 +1,11 @@
+{% extends 'layouts/portal.html' %}
+{% block portal_initial %}P{% endblock %}
+{% block portal_name %}{{ profile.business_name if profile else 'Pengepul' }}{% endblock %}
+{% block portal_subtitle %}Portal Pengepul{% endblock %}
+
+{% block portal_nav %}
+  <a href="{{ url_for('pengepul.permintaan') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'pengepul.permintaan' }}">Permintaan</a>
+  <a href="{{ url_for('pengepul.pengolahan') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'pengepul.pengolahan' }}">Pengolahan</a>
+  <a href="{{ url_for('pengepul.stok') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'pengepul.stok' }}">Stok</a>
+  <a href="{{ url_for('pengepul.akun') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'pengepul.akun' }}">Akun</a>
+{% endblock %}

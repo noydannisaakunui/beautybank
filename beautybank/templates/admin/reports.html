@@ -1,0 +1,46 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Laporan Platform — Portal Admin | Beauty Bank{% endblock %}
+{% block page_heading %}Laporan{% endblock %}
+{% block page_subheading %}Rekap material, berat aktual, dan poin keluar dari setoran terverifikasi{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card">
+  <form method="get" action="{{ url_for('admin.reports') }}" class="mb-4" style="max-width:340px;">
+    <label for="periode" class="form-label-bb">Periode</label>
+    <select id="periode" name="periode" class="bb-select" onchange="this.form.submit()">
+      <option value="month" {{ 'selected' if selected_period == 'month' }}>Bulan ini</option>
+      <option value="3months" {{ 'selected' if selected_period == '3months' }}>3 bulan terakhir</option>
+      <option value="year" {{ 'selected' if selected_period == 'year' }}>Tahun ini</option>
+      <option value="all" {{ 'selected' if selected_period == 'all' }}>Semua waktu</option>
+    </select>
+  </form>
+
+  <div class="bb-table-wrap mb-4">
+    <table class="bb-table">
+      <thead>
+        <tr>
+          <th>Material</th>
+          <th>Berat</th>
+          <th>Poin Keluar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in impact.composition %}
+          <tr>
+            <td class="fw-semibold">{{ row.material }}</td>
+            <td>{{ row.weight|weight_id }}</td>
+            <td>{{ row.points|num_id }}</td>
+          </tr>
+        {% endfor %}
+        <tr>
+          <td class="fw-bold">TOTAL</td>
+          <td class="fw-bold">{{ impact.total_weight|weight_id }}</td>
+          <td class="fw-bold">{{ impact.total_points_issued|num_id }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <a href="{{ url_for('admin.export_report', periode=selected_period) }}" class="btn-bb-primary">Unduh laporan (CSV)</a>
+</div>
+{% endblock %}

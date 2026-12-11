@@ -1,0 +1,50 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Verifikasi Mitra — Portal Admin | Beauty Bank{% endblock %}
+{% block page_heading %}Mitra{% endblock %}
+{% block page_subheading %}Tinjau dan putuskan pengajuan mitra Pengepul &amp; Brand{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Daftar pengajuan &amp; mitra</h2>
+  {% if applications %}
+    <div class="d-flex flex-column gap-3">
+      {% for app_item in applications %}
+        <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-3" style="border:1px solid var(--line);">
+          <div>
+            <div class="fw-bold">
+              {{ app_item.business_name }}
+              <span class="badge-bb badge-info ms-1">{{ app_item.partner_type|capitalize }}</span>
+            </div>
+            <div class="text-muted-bb" style="font-size:13px;">
+              PIC: {{ app_item.pic_name }} · {{ app_item.email }} · {{ app_item.phone }}
+            </div>
+            <div class="text-muted-bb" style="font-size:12px;">
+              Material: {{ app_item.materials_list|join(', ') }} ·
+              <a href="{{ url_for('files.get_nib', app_id=app_item.id) }}" target="_blank">Lihat dokumen NIB</a>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if app_item.status == 'Diajukan' %}
+              <form method="post" action="{{ url_for('admin.decide_partner', app_id=app_item.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="decision" value="approve">
+                <button type="submit" class="btn-bb-primary btn-bb-sm">Setujui</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.decide_partner', app_id=app_item.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="decision" value="reject">
+                <button type="submit" class="btn-bb-outline btn-bb-sm">Tolak</button>
+              </form>
+            {% else %}
+              <span class="badge-bb {{ app_item.status|badge_class }}">{{ app_item.status }}</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada pengajuan mitra.</p>
+  {% endif %}
+</div>
+{% endblock %}

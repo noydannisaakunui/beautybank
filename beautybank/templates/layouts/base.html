@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Beauty Bank — Bank Sampah Kemasan Kosmetik{% endblock %}</title>
+
+  {# Google Fonts sesuai PRD 21.5: Plus Jakarta Sans + Lora (hanya bobot yang dipakai) #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  {# Bootstrap 5 Grid & Utilities (PRD Bagian 11) #}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="bb-navbar py-2">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center flex-wrap gap-3">
+        <a href="{{ url_for('penyetor.dashboard') if (current_user and current_user.role == 'penyetor') else url_for('public.home') }}" class="bb-brand">
+          {% include 'partials/logo.html' %}
+          <span>Beauty Bank</span>
+        </a>
+
+        <nav class="d-flex align-items-center flex-wrap gap-1" aria-label="Navigasi utama">
+          {% if current_user and current_user.role == 'penyetor' %}
+            <a href="{{ url_for('penyetor.dashboard') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'penyetor.dashboard' }}">Beranda</a>
+            <a href="{{ url_for('public.products') }}" class="bb-nav-pill {{ 'active' if request.endpoint in ('public.products', 'public.product_detail') }}">Produk</a>
+            <a href="{{ url_for('public.locations') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'public.locations' }}">Lokasi</a>
+            <a href="{{ url_for('penyetor.deposits') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'penyetor.deposits' }}">Setoran</a>
+            <a href="{{ url_for('penyetor.account') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'penyetor.account' }}">Akun</a>
+          {% else %}
+            <a href="{{ url_for('public.home') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'public.home' }}">Beranda</a>
+            <a href="{{ url_for('public.products') }}" class="bb-nav-pill {{ 'active' if request.endpoint in ('public.products', 'public.product_detail') }}">Produk</a>
+            <a href="{{ url_for('public.locations') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'public.locations' }}">Lokasi</a>
+            <a href="{{ url_for('public.education') }}" class="bb-nav-pill {{ 'active' if request.endpoint in ('public.education', 'public.article_detail') }}">Edukasi</a>
+            <a href="{{ url_for('public.impact') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'public.impact' }}">Dampak</a>
+            <a href="{{ url_for('public.partners') }}" class="bb-nav-pill {{ 'active' if request.endpoint == 'public.partners' }}">Mitra</a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="themeToggleBtn" class="btn-bb-outline btn-bb-sm">Mode Gelap</button>
+
+        {% if current_user %}
+          {% if current_user.role == 'penyetor' %}
+            <a href="{{ url_for('penyetor.rewards') }}" class="point-pill" title="Lihat Katalog Hadiah">
+              {{ nav_point_balance|num_id }} poin
+            </a>
+          {% elif current_user.role == 'pengepul' %}
+            <a href="{{ url_for('pengepul.permintaan') }}" class="btn-bb-primary btn-bb-sm">Portal Pengepul</a>
+          {% elif current_user.role == 'brand' %}
+            <a href="{{ url_for('brand.dashboard') }}" class="btn-bb-primary btn-bb-sm">Portal Brand</a>
+          {% elif current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn-bb-primary btn-bb-sm">Portal Admin</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn-bb-primary btn-bb-sm">Masuk</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% include 'partials/flash.html' %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bb-footer">
+    <div class="container">
+      <div class="mb-2">
+        <a href="{{ url_for('public.education') }}">Edukasi</a> ·
+        <a href="{{ url_for('public.impact') }}">Dampak kami</a> ·
+        <a href="{{ url_for('public.partners') }}">Mitra</a> ·
+        <a href="{{ url_for('public.about') }}">Tentang kami</a> ·
+        <a href="{{ url_for('public.contact') }}">Kontak</a> ·
+        <a href="{{ url_for('public.faq') }}">FAQ</a> ·
+        <a href="{{ url_for('public.terms') }}">Syarat &amp; Ketentuan</a> ·
+        <a href="{{ url_for('public.privacy') }}">Kebijakan Privasi</a>
+      </div>
+      <div>Beauty Bank · Platform Bank Sampah Kemasan Kosmetik</div>
+    </div>
+  </footer>
+
+  {% if show_chatbot is not defined or show_chatbot %}
+    {% include 'partials/chatbot.html' %}
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

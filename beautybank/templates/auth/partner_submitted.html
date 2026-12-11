@@ -1,0 +1,40 @@
+{% extends 'layouts/base.html' %}
+{% set show_chatbot = false %}
+{% block title %}Status Pengajuan Kemitraan — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="bb-card mx-auto text-center" style="max-width:520px;">
+    {% if application and application.status == 'Ditolak' %}
+      <span class="badge-bb badge-danger mb-3">Pengajuan Ditolak</span>
+      <h1 class="form-title">Pengajuan kemitraan belum dapat disetujui</h1>
+      <p class="text-muted-bb mb-3">
+        Pengajuan atas nama <strong>{{ application.business_name }}</strong> tidak disetujui oleh Admin.
+      </p>
+      {% if application.review_note %}
+        <div class="p-3 rounded-3 mb-4 text-start" style="background:var(--danger-bg);color:var(--danger);font-size:13px;">
+          <strong>Catatan Admin:</strong> {{ application.review_note }}
+        </div>
+      {% endif %}
+    {% else %}
+      <span class="badge-bb badge-warning mb-3">Menunggu Verifikasi</span>
+      <h1 class="form-title">Pengajuan terkirim</h1>
+      <p class="text-muted-bb mb-3">
+        Terima kasih! Pengajuan kemitraan <strong>{{ application.business_name if application else current_user.name }}</strong>
+        ({{ current_user.role|capitalize }}) sedang ditinjau oleh tim Admin Beauty Bank.
+      </p>
+      <div class="p-3 rounded-3 mb-4" style="background:var(--bg-page);border:1px solid var(--line);font-size:13px;">
+        Estimasi proses verifikasi: <strong>1–3 hari kerja</strong>. Dashboard mitra akan aktif otomatis setelah disetujui.
+      </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{{ url_for('public.home') }}" class="btn-bb-outline">Ke Beranda</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-bb-primary">Keluar</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'brand/base_brand.html' %}
+{% block title %}Dashboard Brand — Beauty Bank{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subheading %}Dashboard · {{ profile.brand_name }}{% endblock %}
+
+{% block portal_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Kemasan diterima</div>
+      <div class="stat-value">{{ metrics.total_items|num_id }}</div>
+      <div class="eco-note">Terverifikasi</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Berat terkumpul</div>
+      <div class="stat-value">{{ metrics.total_weight|weight_id }}</div>
+      <div class="eco-note">Program terkait</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Voucher ditukar</div>
+      <div class="stat-value">{{ metrics.vouchers_redeemed|num_id }}</div>
+      <div class="eco-note">Total klaim</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Penyetor aktif</div>
+      <div class="stat-value">{{ metrics.active_depositors|num_id }}</div>
+      <div class="eco-note">Penukar unik</div>
+    </div>
+  </div>
+</div>
+
+<div class="bb-card mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="card-title-bb mb-0">Voucher aktif</h2>
+    <a href="{{ url_for('brand.vouchers') }}" class="btn-bb-outline btn-bb-sm">Kelola voucher</a>
+  </div>
+  {% if metrics.rewards %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Voucher</th>
+            <th>Poin</th>
+            <th>Stok</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in metrics.rewards %}
+            {% set st = 'Habis' if r.stock <= 0 else ('Aktif' if r.active else 'Nonaktif') %}
+            <tr>
+              <td class="fw-semibold">{{ r.name }}</td>
+              <td>{{ r.point_cost|num_id }}</td>
+              <td>{{ r.stock }}</td>
+              <td><span class="badge-bb {{ st|badge_class }}">{{ st }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada voucher yang dibuat.</p>
+  {% endif %}
+</div>
+
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Komposisi material</h2>
+  <div class="bb-progress mb-2">
+    <div class="bb-progress-fill" style="width:{{ metrics.composition[0].percent if metrics.composition else 0 }}%;"></div>
+  </div>
+  <div class="text-muted-bb" style="font-size:13px;">
+    {% for c in metrics.composition %}
+      {{ c.material }} {{ c.percent }}%{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

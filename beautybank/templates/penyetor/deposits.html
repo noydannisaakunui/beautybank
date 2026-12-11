@@ -1,0 +1,210 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Setoran Saya — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+    <div>
+      <div class="eyebrow">Setoran</div>
+      <h1 class="section-title mb-1">Setoran saya.</h1>
+      <p class="text-muted-bb mb-0">Riwayat setoran terverifikasi dan status permintaan penjemputan.</p>
+    </div>
+    <button type="button" class="btn-bb-primary" onclick="togglePickupModal(true)">+ Ajukan jemput</button>
+  </div>
+
+  <div class="bb-tabs">
+    <a href="{{ url_for('penyetor.deposits', tab='setoran') }}" class="bb-tab {{ 'active' if active_tab == 'setoran' }}">Setoran</a>
+    <a href="{{ url_for('penyetor.deposits', tab='jemput') }}" class="bb-tab {{ 'active' if active_tab == 'jemput' }}">Jemput</a>
+    <a href="{{ url_for('penyetor.deposits', tab='riwayat') }}" class="bb-tab {{ 'active' if active_tab == 'riwayat' }}">Riwayat</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% if active_tab == 'jemput' %}
+        <div class="bb-card">
+          <h2 class="card-title-bb mb-3">Daftar permintaan jemput</h2>
+          {% if pickups %}
+            <div class="d-flex flex-column gap-3">
+              {% for p in pickups %}
+                <div class="p-3 rounded-3" style="border:1px solid var(--line);">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <div class="fw-bold">#{{ p.request_code }} · {{ p.material }}</div>
+                      <div class="text-muted-bb" style="font-size:13px;">
+                        Estimasi {{ p.estimated_weight|weight_id }}
+                        {% if p.actual_weight %} · Aktual {{ p.actual_weight|weight_id }}{% endif %}
+                      </div>
+                      <div class="text-muted-bb" style="font-size:12px;">
+                        Jadwal: {{ p.requested_at|datetime_id }} · {{ p.address }}
+                      </div>
+                    </div>
+                    <span class="badge-bb {{ p.status|badge_class }}">{{ p.status }}</span>
+                  </div>
+
+                  {% if p.history %}
+                    <div class="mt-2 pt-2" style="border-top:1px solid var(--line);font-size:12px;">
+                      {% for h in p.history %}
+                        <div class="text-muted-bb">
+                          <strong>{{ h.status }}</strong> ({{ h.timestamp|datetime_id }}) — {{ h.note }}
+                        </div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted-bb mb-0">Belum ada permintaan penjemputan. Klik <strong>+ Ajukan jemput</strong> (minimal 2 kg).</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="bb-card">
+          <h2 class="card-title-bb mb-3">Riwayat setoran</h2>
+          {% if deposits %}
+            <div class="d-flex flex-column gap-3">
+              {% for d in deposits %}
+                <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border:1px solid var(--line);">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="icon-tile">{{ d.material[:2]|upper }}</div>
+                    <div>
+                      <div class="fw-bold">
+                        {{ d.location.name if d.location else ('Jemput · ' ~ d.deposit_code) }}
+                      </div>
+                      <div class="text-muted-bb" style="font-size:13px;">
+                        {{ d.created_at|date_id }} · {{ d.product_note or d.material }} · {{ d.actual_weight|weight_id }}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <div class="fw-bold" style="color:var(--accent-text);">+{{ d.points_awarded|num_id }}</div>
+                    <span class="badge-bb {{ d.verified_status|badge_class }}">
+                      {{ 'Terverifikasi' if d.verified_status == 'Selesai' else d.verified_status }}
+                    </span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted-bb mb-0">
+              Belum ada setoran tercatat. Bawa kemasan ke <a href="{{ url_for('public.locations') }}">lokasi drop-box aktif</a>
+              atau ajukan penjemputan.
+            </p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-3">
+      <div class="bb-card">
+        <h2 class="card-title-bb mb-3">Status jemput terbaru</h2>
+        {% if active_pickup %}
+          <div class="p-3 rounded-3" style="border:1px solid var(--line);">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold">#{{ active_pickup.request_code }}</div>
+                <div class="text-muted-bb" style="font-size:13px;">
+                  {{ active_pickup.material }} · est. {{ active_pickup.estimated_weight|weight_id }}
+                </div>
+              </div>
+              <span class="badge-bb {{ active_pickup.status|badge_class }}">{{ active_pickup.status }}</span>
+            </div>
+
+            {% set done_count = 1 if active_pickup.status == 'Menunggu' else (3 if active_pickup.status == 'Dijadwalkan' else (5 if active_pickup.status == 'Selesai' else 0)) %}
+            <div class="timeline-steps">
+              {% for step_label in ['Diajukan', 'Diterima', 'Perjalanan', 'Timbang', 'Selesai'] %}
+                <div class="timeline-step {{ 'done' if loop.index <= done_count }}">
+                  <div class="timeline-step-bar"></div>
+                  <div class="timeline-step-label">{{ step_label }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <p class="text-muted-bb mb-0">Belum ada penjemputan aktif.</p>
+        {% endif %}
+      </div>
+
+      <div class="bb-card">
+        <div class="form-label-bb">Saldo poin</div>
+        <div class="stat-value mb-2">{{ point_summary.balance|num_id }}</div>
+        <div class="bb-progress mb-2">
+          <div class="bb-progress-fill" style="width:{{ point_summary.progress_percent }}%;"></div>
+        </div>
+        <div class="text-muted-bb mb-3" style="font-size:13px;">
+          {% if point_summary.next_level_name %}
+            {{ point_summary.points_to_next|num_id }} poin lagi ke {{ point_summary.next_level_name }}
+          {% else %}
+            {{ point_summary.name }} — {{ point_summary.badge }}
+          {% endif %}
+        </div>
+        <a href="{{ url_for('penyetor.rewards') }}" class="btn-bb-primary w-100">Tukar poin</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Modal Ajukan Jemput (FR-07, BR-02) #}
+<div id="pickupModal" class="bb-modal-backdrop {{ 'open' if open_modal }}" role="dialog" aria-modal="true" aria-labelledby="pickupModalTitle">
+  <div class="bb-modal-panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 id="pickupModalTitle" class="card-title-bb mb-0">Ajukan jemput</h2>
+      <button type="button" class="btn-bb-outline btn-bb-sm" onclick="togglePickupModal(false)" aria-label="Tutup">&times;</button>
+    </div>
+
+    <form method="post" action="{{ url_for('penyetor.submit_pickup') }}" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="mb-3">
+        <div class="form-label-bb">Material</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for mat in materials %}
+            <label class="chip" style="gap:0.35rem;">
+              <input type="radio" name="material" value="{{ mat }}" {{ 'checked' if loop.first }} required>
+              <span>{{ mat }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="estimated_weight" class="form-label-bb">Perkiraan berat (kg)</label>
+        <input type="number" step="0.1" min="2" id="estimated_weight" name="estimated_weight" class="bb-input" placeholder="Minimal 2 kg" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="address" class="form-label-bb">Alamat jemput</label>
+        <textarea id="address" name="address" rows="2" class="bb-textarea" placeholder="Alamat lengkap penjemputan" required>{{ current_user.address or '' }}</textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="requested_at" class="form-label-bb">Tanggal &amp; jam (WIB)</label>
+        <input type="datetime-local" id="requested_at" name="requested_at" class="bb-input" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="note" class="form-label-bb">Catatan untuk petugas (opsional)</label>
+        <input type="text" id="note" name="note" class="bb-input" placeholder="Contoh: gerbang hijau, hubungi saat tiba">
+      </div>
+
+      <div class="mb-3">
+        <label for="photo" class="form-label-bb">Unggah foto kemasan (JPG/PNG/WEBP, maks. 4 MB)</label>
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="bb-input" required>
+      </div>
+
+      <p class="text-muted-bb mb-3" style="font-size:12px;">
+        Minimal 2 kg. Jadwal dikonfirmasi oleh Pengepul. Poin dihitung dari berat aktual saat penimbangan.
+      </p>
+
+      <button type="submit" class="btn-bb-primary w-100">Kirim permintaan</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function togglePickupModal(open) {
+    document.getElementById("pickupModal").classList.toggle("open", open);
+  }
+</script>
+{% endblock %}

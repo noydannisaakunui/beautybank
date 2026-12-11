@@ -1,0 +1,117 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard Admin — Beauty Bank{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subheading %}Dashboard · Admin{% endblock %}
+
+{% block portal_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Pengguna aktif</div>
+      <div class="stat-value">{{ impact.active_depositors|num_id }}</div>
+      <div class="eco-note">Penyetor aktif</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Total setoran</div>
+      <div class="stat-value">{{ impact.total_deposits|num_id }}</div>
+      <div class="eco-note">Terverifikasi</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Berat terkumpul</div>
+      <div class="stat-value">{{ impact.total_weight|weight_id }}</div>
+      <div class="eco-note">Berat aktual</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Poin ditukar</div>
+      <div class="stat-value">{{ impact.points_redeemed|num_id }}</div>
+      <div class="eco-note">Reward &amp; donasi</div>
+    </div>
+  </div>
+</div>
+
+<div class="bb-card mb-4">
+  <h2 class="card-title-bb mb-3">Setoran terbaru</h2>
+  {% if recent_deposits %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Setoran</th>
+            <th>Titik / Jalur</th>
+            <th>Berat</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in recent_deposits %}
+            <tr>
+              <td class="fw-semibold">{{ d.user.name }} · #{{ d.deposit_code }}</td>
+              <td>{{ d.location.name if d.location else 'Penjemputan' }}</td>
+              <td>{{ d.actual_weight|weight_id }}</td>
+              <td>
+                <span class="badge-bb {{ d.verified_status|badge_class }}">
+                  {{ 'Terverifikasi' if d.verified_status == 'Selesai' else d.verified_status }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada setoran tercatat.</p>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="bb-card h-100">
+      <h2 class="card-title-bb mb-3">Mitra pengepul</h2>
+      {% if collectors %}
+        <div class="d-flex flex-column gap-2">
+          {% for c in collectors %}
+            <div class="p-3 rounded-3 d-flex justify-content-between align-items-center" style="border:1px solid var(--line);">
+              <div>
+                <div class="fw-bold">{{ c.business_name }}</div>
+                <div class="text-muted-bb" style="font-size:12px;">{{ c.accepted_materials|join(', ') }} · {{ c.operating_area }}</div>
+              </div>
+              <span class="badge-bb badge-success">Aktif</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted-bb mb-0">Belum ada mitra pengepul aktif.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bb-card h-100">
+      <h2 class="card-title-bb mb-3">Stok hadiah</h2>
+      <div class="bb-progress mb-2">
+        <div class="bb-progress-fill" style="width:{{ reward_availability_pct }}%;"></div>
+      </div>
+      <div class="text-muted-bb mb-4">{{ reward_availability_pct }}% voucher/hadiah tersedia</div>
+
+      <h3 class="card-title-bb" style="font-size:15px;">Aktivitas audit terbaru</h3>
+      {% if recent_audits %}
+        <div class="d-flex flex-column gap-2" style="font-size:12px;">
+          {% for a in recent_audits %}
+            <div class="text-muted-bb">
+              <strong>{{ a.action }}</strong> ({{ a.entity }} #{{ a.entity_id }}) · {{ a.timestamp|datetime_id }}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-muted-bb" style="font-size:12px;">Belum ada catatan audit.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

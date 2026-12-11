@@ -1,0 +1,119 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kelola Lokasi — Portal Admin | Beauty Bank{% endblock %}
+{% block page_heading %}Lokasi{% endblock %}
+{% block page_subheading %}Kelola titik drop-box &amp; pengepul (lokasi Nonaktif tidak ditawarkan ke publik){% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="bb-card h-100">
+      <h2 class="card-title-bb mb-1">Peta titik drop off</h2>
+      <p class="text-muted-bb mb-3" style="font-size:13px;">
+        Klik peta untuk menaruh pin titik baru. Pin hijau = aktif, abu-abu = nonaktif, pink = titik baru.
+      </p>
+      <div id="adminLocationMap" class="bb-map-box"></div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bb-card h-100">
+      <h2 class="card-title-bb mb-3">Tambah titik drop off</h2>
+      <form method="post" action="{{ url_for('admin.locations') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="lat" id="locLat">
+        <input type="hidden" name="lng" id="locLng">
+
+        <div class="mb-3">
+          <label class="form-label-bb">Nama titik</label>
+          <input type="text" name="name" class="bb-input" placeholder="Contoh: Drop-box FEB UI" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label-bb">Alamat / patokan</label>
+          <input type="text" name="address" class="bb-input" placeholder="Gedung, lantai, patokan" required>
+        </div>
+        <div class="mb-3">
+          <div class="form-label-bb">Material diterima</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for m in materials %}
+              <label class="chip" style="gap:0.35rem;">
+                <input type="checkbox" name="materials" value="{{ m }}" checked>
+                <span>{{ m }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label-bb">Jam tutup</label>
+          <input type="text" name="closing_time" value="16.00" class="bb-input" placeholder="16.00">
+        </div>
+        <div id="coordLabel" class="text-muted-bb mb-3" style="font-size:12px;">Koordinat: belum dipilih (opsional)</div>
+        <button type="submit" class="btn-bb-primary w-100">Simpan titik</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Daftar titik drop off ({{ locations|length }})</h2>
+  {% if locations %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Titik</th>
+            <th>Material</th>
+            <th>Jam</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loc in locations %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ loc.name }}</div>
+                <div class="text-muted-bb" style="font-size:12px;">{{ loc.address }}</div>
+              </td>
+              <td>{{ loc.accepted_materials|join(', ') }}</td>
+              <td>s.d. {{ loc.closing_time }}</td>
+              <td><span class="badge-bb {{ loc.status|badge_class }}">{{ loc.status }}</span></td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <form method="post" action="{{ url_for('admin.toggle_location', location_id=loc.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-bb-tint btn-bb-sm">
+                      {{ 'Nonaktifkan' if loc.status == 'Aktif' else 'Aktifkan' }}
+                    </button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin.delete_location', location_id=loc.id) }}"
+                        onsubmit="return confirm('Hapus titik lokasi ini?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-bb-outline btn-bb-sm">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada lokasi terdaftar.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const locationsData = {{ locations_json | tojson }};
+      window.BeautyBankMaps.initAdminPickerMap("adminLocationMap", locationsData, "locLat", "locLng", "coordLabel");
+    });
+  </script>
+{% endblock %}

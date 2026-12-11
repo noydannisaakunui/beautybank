@@ -1,0 +1,12 @@
+{% extends 'layouts/portal.html' %}
+{% block portal_initial %}B{% endblock %}
+{% block portal_name %}{{ profile.brand_name if profile else 'Brand' }}{% endblock %}
+{% block portal_subtitle %}Portal Brand{% endblock %}
+
+{% block portal_nav %}
+  <a href="{{ url_for('brand.dashboard') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'brand.dashboard' }}">Dashboard</a>
+  <a href="{{ url_for('brand.vouchers') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'brand.vouchers' }}">Voucher</a>
+  <a href="{{ url_for('brand.redemptions') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'brand.redemptions' }}">Penukaran</a>
+  <a href="{{ url_for('brand.statistics') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'brand.statistics' }}">Statistik</a>
+  <a href="{{ url_for('brand.profile') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'brand.profile' }}">Profil</a>
+{% endblock %}

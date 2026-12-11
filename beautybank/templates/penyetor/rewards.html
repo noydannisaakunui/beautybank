@@ -1,0 +1,99 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Katalog Hadiah &amp; Donasi — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="eyebrow">Katalog Hadiah</div>
+  <h1 class="section-title mb-1">Tukar poin dengan hadiah.</h1>
+  <p class="text-muted-bb mb-4">
+    Saldo Anda: <strong style="color:var(--accent-text);">{{ point_summary.balance|num_id }} poin</strong>
+    · Level lifetime: <strong>{{ point_summary.name }}</strong>
+  </p>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for cat in ['Semua', 'Voucher', 'Produk', 'Donasi'] %}
+      <a href="{{ url_for('penyetor.rewards', kategori=cat) }}"
+         class="chip {{ 'active' if category == cat }}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    {% for reward in rewards %}
+      <div class="col-md-6 col-lg-4">
+        <div class="bb-card h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="icon-tile">{{ reward.reward_type[:2]|upper }}</div>
+              <div>
+                <h2 class="card-title-bb mb-0">{{ reward.name }}</h2>
+                <div class="text-muted-bb" style="font-size:13px;">
+                  {{ reward.partner_label }} · {{ ('sisa ' ~ reward.stock) if reward.stock > 0 else 'habis' }}
+                </div>
+              </div>
+            </div>
+            {% if reward.description %}
+              <p class="text-muted-bb mb-2" style="font-size:13px;">{{ reward.description }}</p>
+            {% endif %}
+            {% if reward.terms %}
+              <p class="text-muted-bb mb-2" style="font-size:12px;">Ketentuan: {{ reward.terms }}</p>
+            {% endif %}
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between pt-3 mt-2" style="border-top:1px solid var(--line);">
+            <strong style="color:var(--accent-text);">{{ reward.point_cost|num_id }} poin</strong>
+            {% if reward.stock <= 0 %}
+              <span class="badge-bb badge-danger">Habis</span>
+            {% elif point_summary.balance < reward.point_cost %}
+              <button type="button" class="btn-bb-outline btn-bb-sm" disabled>Saldo kurang</button>
+            {% else %}
+              <form method="post" action="{{ url_for('penyetor.redeem', reward_id=reward.id) }}"
+                    onsubmit="return confirm('Tukar {{ reward.point_cost }} poin untuk {{ reward.name }}?');">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-bb-primary btn-bb-sm">Tukar</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    {% for program in donation_programs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="bb-card h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="icon-tile" style="background:var(--green-100);color:var(--green-800);">DN</div>
+              <div>
+                <h2 class="card-title-bb mb-0">{{ program.name }}</h2>
+                <div class="text-muted-bb" style="font-size:13px;">{{ program.beneficiary }} · tanpa batas</div>
+              </div>
+            </div>
+            {% if program.description %}
+              <p class="text-muted-bb mb-3" style="font-size:13px;">{{ program.description }}</p>
+            {% endif %}
+          </div>
+
+          <form method="post" action="{{ url_for('penyetor.donate', program_id=program.id) }}"
+                class="pt-3 mt-2" style="border-top:1px solid var(--line);"
+                onsubmit="return confirm('Konfirmasi donasi poin ke {{ program.name }}? Donasi yang berhasil tidak dapat dibatalkan.');">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="d-flex gap-2 align-items-center">
+              <input type="number" name="points" min="{{ program.min_points }}" value="{{ program.min_points }}"
+                     class="bb-input" style="max-width:130px;" aria-label="Jumlah poin donasi" required>
+              <button type="submit" class="btn-bb-primary btn-bb-sm flex-grow-1"
+                      {{ 'disabled' if point_summary.balance < program.min_points }}>
+                Donasi
+              </button>
+            </div>
+            <div class="text-muted-bb mt-1" style="font-size:11px;">Min. {{ program.min_points }} poin</div>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if not rewards and not donation_programs %}
+    <div class="bb-card text-center py-5 text-muted-bb">Belum ada hadiah atau program donasi aktif pada kategori ini.</div>
+  {% endif %}
+</section>
+{% endblock %}

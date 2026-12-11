@@ -1,0 +1,40 @@
+{# Widget Chatbot FAQ publik (FR-15) — tidak mengakses data pribadi/saldo akun #}
+<button type="button" id="chatbotFab" class="chatbot-fab" aria-label="Buka Asisten FAQ Beauty Bank">
+  Tanya Asisten AI
+</button>
+
+<section id="chatbotPanel" class="chatbot-panel" aria-label="Asisten FAQ Beauty Bank">
+  <div class="chatbot-header">
+    <div class="d-flex align-items-center gap-2">
+      <span class="portal-avatar" style="width:32px;height:32px;font-size:12px;background:var(--paper);">AI</span>
+      <div>
+        <div class="fw-bold" style="font-size:14px;line-height:1.2;">Asisten Beauty Bank</div>
+        <div style="font-size:11px;opacity:0.85;">Online · dijawab AI</div>
+      </div>
+    </div>
+    <button type="button" id="chatbotClose" class="btn-bb-outline btn-bb-sm" style="background:transparent;border:none;color:var(--on-brand);" aria-label="Tutup">&times;</button>
+  </div>
+
+  <div id="chatbotMessages" class="chatbot-messages">
+    <div class="chat-bubble bot">
+      Halo! Saya asisten AI Beauty Bank. Tanyakan cara setor kemasan, material daur ulang, poin, atau penjemputan.
+    </div>
+  </div>
+
+  <div class="chatbot-prompts">
+    <button type="button" class="chatbot-prompt-btn" data-prompt="Cara setor kemasan">Cara setor kemasan</button>
+    <button type="button" class="chatbot-prompt-btn" data-prompt="Botol bisa didaur ulang?">Botol bisa didaur ulang?</button>
+    <button type="button" class="chatbot-prompt-btn" data-prompt="Cara tukar poin">Cara tukar poin</button>
+    <button type="button" class="chatbot-prompt-btn" data-prompt="Ajukan jemput">Ajukan jemput</button>
+  </div>
+
+  <div class="chatbot-footer">
+    <form id="chatbotForm" class="d-flex gap-2">
+      <input type="text" id="chatbotInput" class="bb-input" placeholder="Tulis pertanyaan..." aria-label="Tulis pertanyaan FAQ">
+      <button type="submit" class="btn-bb-primary btn-bb-sm">Kirim</button>
+    </form>
+    <div class="mt-2" style="font-size:11px;color:var(--ink-muted);">
+      Dijawab oleh AI, bisa keliru. Status resmi ada di <a href="{{ url_for('public.products') }}">Indeks Produk</a>.
+    </div>
+  </div>
+</section>

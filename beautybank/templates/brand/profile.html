@@ -1,0 +1,37 @@
+{% extends 'brand/base_brand.html' %}
+{% block title %}Profil Brand — Portal Brand | Beauty Bank{% endblock %}
+{% block page_heading %}Profil{% endblock %}
+{% block page_subheading %}Informasi publik dan kontak {{ profile.brand_name }}{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card" style="max-width:640px;">
+  <form method="post" action="{{ url_for('brand.profile') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label-bb">Nama brand</label>
+      <input type="text" name="brand_name" value="{{ profile.brand_name }}" class="bb-input" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label-bb">Kategori utama</label>
+      <select name="category" class="bb-select">
+        {% for cat in categories %}
+          <option value="{{ cat }}" {{ 'selected' if profile.category == cat }}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label-bb">E-mail kontak</label>
+      <input type="email" name="contact_email" value="{{ profile.contact_email }}" class="bb-input">
+    </div>
+    <div class="mb-3">
+      <label class="form-label-bb">Website</label>
+      <input type="url" name="website" value="{{ profile.website }}" class="bb-input" placeholder="https://brand.id">
+    </div>
+    <div class="mb-4">
+      <label class="form-label-bb">Ringkasan program take-back</label>
+      <input type="text" name="program_summary" value="{{ profile.program_summary }}" class="bb-input">
+    </div>
+    <button type="submit" class="btn-bb-primary">Simpan perubahan</button>
+  </form>
+</div>
+{% endblock %}

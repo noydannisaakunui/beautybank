@@ -1,0 +1,122 @@
+/* ==========================================================================
+   Beauty Bank — Design Tokens (PRD Bagian 21: Tipografi & Palet Warna)
+   Semua warna komponen HARUS merujuk ke variabel di file ini (tanpa hex lepas).
+   ========================================================================== */
+
+:root {
+  /* Skala Pink (Brand) */
+  --pink-50: #FFF7F8;
+  --pink-100: #FFE3E9;
+  --pink-200: #FFC9D5;
+  --pink-300: #FFA2B6;
+  --pink-400: #FF7D99;
+  --pink-500: #E85F7E;
+  --pink-600: #C93E5F;
+  --pink-700: #A32D4A;
+  --pink-900: #5A1428;
+
+  /* Skala Hijau (Alam / Daur Ulang) */
+  --green-50: #EEF6EF;
+  --green-100: #D7EAD9;
+  --green-300: #9CC9A3;
+  --green-500: #65A26F;
+  --green-700: #3A6F43;
+  --green-800: #2B5A33;
+  --green-900: #1B3A21;
+
+  /* Netral Hangat (Mode Terang) */
+  --bg-page: var(--pink-50);
+  --bg-alt: #FDEFF2;
+  --paper: #FFFFFF;
+  --line: #F0DDE2;
+  --ink: #241A1D;
+  --ink-muted: #7A6A6E;
+  --on-brand: #111111;
+
+  /* Token Aksi & Aksen Aktif */
+  --accent: var(--pink-400);
+  --accent-hover: var(--pink-500);
+  --accent-text: var(--pink-600);
+  --accent-tint: #FFE9EE;
+  --eco-text: var(--green-800);
+
+  /* Warna Semantik */
+  --success: #2B5A33;
+  --success-bg: #D7EAD9;
+  --warning: #C93E5F;
+  --warning-bg: #FFE9EE;
+  --danger: #B3263F;
+  --danger-bg: #FFE0E4;
+  --info: #2F6F8F;
+  --info-bg: #DDEFF7;
+
+  /* Gradasi (dipakai hemat: logo, hero, chatbot header, avatar, progress) */
+  --grad-logo: radial-gradient(circle, #FF7D99 30%, #FFE3E9 100%);
+  --grad-brand: linear-gradient(145deg, #FF7D99, #FFA2B6 45%, #FFE3E9);
+  --grad-progress: linear-gradient(90deg, #FF7D99, #E85F7E);
+  --grad-eco: linear-gradient(135deg, #65A26F, #3A6F43);
+
+  /* Tipografi */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --serif: "Lora", Georgia, serif;
+
+  /* Radius & Bayangan Lembut */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 18px rgba(90, 20, 40, 0.05);
+  --shadow-float: 0 14px 36px rgba(36, 26, 29, 0.16);
+}
+
+/* Mode Gelap — Mengikuti preferensi sistem (PRD 21.2.7) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-page: #171012;
+    --bg-alt: #2B1D20;
+    --paper: #221819;
+    --line: #3D2D31;
+    --ink: #F7EEF0;
+    --ink-muted: #B3A0A5;
+    --on-brand: #111111;
+    --accent: #FF8FA6;
+    --accent-hover: #FF6F8D;
+    --accent-text: #FF8FA6;
+    --accent-tint: #3A2228;
+    --eco-text: #9FD3A8;
+    --success: #9FD3A8;
+    --success-bg: #1E3323;
+    --warning: #FF9BB0;
+    --warning-bg: #3A2228;
+    --danger: #FF94A4;
+    --danger-bg: #3E1D24;
+    --info: #8FD0EC;
+    --info-bg: #1A313D;
+    --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
+  }
+}
+
+/* Mode Gelap — Override manual lewat tombol tema (PRD 21.7 #8) */
+:root[data-theme="dark"] {
+  --bg-page: #171012;
+  --bg-alt: #2B1D20;
+  --paper: #221819;
+  --line: #3D2D31;
+  --ink: #F7EEF0;
+  --ink-muted: #B3A0A5;
+  --on-brand: #111111;
+  --accent: #FF8FA6;
+  --accent-hover: #FF6F8D;
+  --accent-text: #FF8FA6;
+  --accent-tint: #3A2228;
+  --eco-text: #9FD3A8;
+  --success: #9FD3A8;
+  --success-bg: #1E3323;
+  --warning: #FF9BB0;
+  --warning-bg: #3A2228;
+  --danger: #FF94A4;
+  --danger-bg: #3E1D24;
+  --info: #8FD0EC;
+  --info-bg: #1A313D;
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
+}

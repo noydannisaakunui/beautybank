@@ -1,0 +1,15 @@
+blinker
+click
+Flask
+Flask_SQLAlchemy
+iniconfig
+itsdangerous
+Jinja2
+MarkupSafe
+packaging
+pluggy
+Pygments
+pytest
+SQLAlchemy
+typing_extensions
+Werkzeug

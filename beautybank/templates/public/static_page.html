@@ -1,0 +1,67 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Informasi Layanan — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="bb-card" style="max-width:780px;">
+    {% if page_key == 'tentang' %}
+      <div class="eyebrow">Tentang Kami</div>
+      <h1 class="section-title">Mengubah kemasan kosmetik kosong menjadi nilai baru.</h1>
+      <p class="lead-copy">
+        Beauty Bank adalah platform bank sampah digital khusus kemasan kosmetik yang menghubungkan penyetor,
+        mitra pengepul, dan brand kecantikan dalam satu ekosistem daur ulang yang transparan.
+      </p>
+      <p class="text-muted-bb">
+        Setiap kemasan yang disetor melalui drop-box maupun layanan jemput ditimbang secara aktual, diverifikasi,
+        dan dikonversi menjadi poin yang dapat ditukar dengan voucher brand, produk, maupun donasi lingkungan.
+      </p>
+    {% elif page_key == 'kontak' %}
+      <div class="eyebrow">Kontak &amp; Bantuan</div>
+      <h1 class="section-title">Hubungi tim Beauty Bank.</h1>
+      <p class="text-muted-bb">Untuk pertanyaan operasional, kemitraan, atau kendala akun, hubungi kami melalui kanal resmi berikut:</p>
+      <ul class="text-muted-bb">
+        <li>Email layanan: <strong>halo@beautybank.id</strong></li>
+        <li>Jam operasional: Senin – Jumat, 08.00 – 17.00 WIB</li>
+        <li>Atau gunakan widget <strong>Asisten AI</strong> di pojok kanan bawah untuk pertanyaan FAQ umum.</li>
+      </ul>
+    {% elif page_key == 'faq' %}
+      <div class="eyebrow">FAQ</div>
+      <h1 class="section-title">Pertanyaan yang sering diajukan.</h1>
+      <div class="d-flex flex-column gap-3 mt-3">
+        <div>
+          <h2 class="card-title-bb">Material kemasan apa saja yang diterima?</h2>
+          <p class="text-muted-bb mb-0">PET, HDPE, PP, Kaca, dan Aluminium. Cek status spesifik per produk di halaman Indeks Produk.</p>
+        </div>
+        <div>
+          <h2 class="card-title-bb">Berapa berat minimal untuk layanan penjemputan?</h2>
+          <p class="text-muted-bb mb-0">Minimal 2 kg untuk setiap permintaan penjemputan. Jadwal dikonfirmasi oleh mitra Pengepul.</p>
+        </div>
+        <div>
+          <h2 class="card-title-bb">Bagaimana perhitungan poin bekerja?</h2>
+          <p class="text-muted-bb mb-0">Poin dihitung dari berat aktual hasil timbang setoran terverifikasi dikalikan tarif poin material yang berlaku saat transaksi, dibulatkan ke bilangan bulat terdekat.</p>
+        </div>
+        <div>
+          <h2 class="card-title-bb">Apakah penukaran poin menurunkan level saya?</h2>
+          <p class="text-muted-bb mb-0">Tidak. Level ditentukan berdasarkan total poin lifetime yang pernah Anda peroleh, bukan saldo sisa.</p>
+        </div>
+      </div>
+    {% elif page_key == 'syarat' %}
+      <div class="eyebrow">Legal</div>
+      <h1 class="section-title">Syarat &amp; Ketentuan</h1>
+      <p class="text-muted-bb">
+        Dengan mendaftar di Beauty Bank, pengguna menyetujui bahwa poin hanya diberikan setelah kemasan diterima dan
+        diverifikasi berat aktualnya oleh petugas berwenang. Mitra Pengepul dan Brand wajib mengunggah NIB asli
+        dan menunggu verifikasi Admin (estimasi 1–3 hari kerja) sebelum mengakses dashboard mitra.
+      </p>
+    {% else %}
+      <div class="eyebrow">Privasi</div>
+      <h1 class="section-title">Kebijakan Privasi</h1>
+      <p class="text-muted-bb">
+        Data pribadi pengguna (nama, email, alamat jemput, dokumen NIB, dan foto kemasan) hanya digunakan untuk
+        operasional layanan Beauty Bank, dilindungi otorisasi akses berbasis peran, dan tidak dibagikan kepada pihak
+        yang tidak berwenang.
+      </p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

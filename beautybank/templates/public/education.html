@@ -1,0 +1,44 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Edukasi &amp; Panduan Memilah — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="eyebrow">Edukasi</div>
+  <h1 class="section-title">Artikel &amp; panduan memilah.</h1>
+  <p class="lead-copy mb-4">Pilih topik untuk membaca panduan pemilahan, daur ulang kemasan, dan cara mengumpulkan poin.</p>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for topic in topics %}
+      <a href="{{ url_for('public.education', topik=topic) }}"
+         class="chip {{ 'active' if selected_topic == topic }}">{{ topic }}</a>
+    {% endfor %}
+  </div>
+
+  {% if articles %}
+    <div class="row g-3">
+      {% for article in articles %}
+        <div class="col-md-6 col-lg-4">
+          <a href="{{ url_for('public.article_detail', article_id=article.id) }}" class="text-decoration-none d-block h-100">
+            <article class="bb-card h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="icon-tile mb-3">{{ article.topic[:2]|upper }}</div>
+                <h2 class="card-title-bb">{{ article.title }}</h2>
+                {% if article.summary %}
+                  <p class="text-muted-bb mb-3">{{ article.summary }}</p>
+                {% endif %}
+              </div>
+              <div class="text-muted-bb" style="font-size:12px;">
+                {{ article.topic }} · {{ article.read_minutes }} mnt baca
+              </div>
+            </article>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bb-card text-center py-5 text-muted-bb">
+      Belum ada artikel yang dipublikasikan untuk topik ini.
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

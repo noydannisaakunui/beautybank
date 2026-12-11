@@ -1,0 +1,99 @@
+{% extends 'pengepul/base_pengepul.html' %}
+{% block title %}Pengolahan Batch — Portal Pengepul | Beauty Bank{% endblock %}
+{% block page_heading %}Pengolahan{% endblock %}
+{% block page_subheading %}Pengolahan · Pengepul{% endblock %}
+
+{% block portal_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Batch berjalan</div>
+      <div class="stat-value">{{ running_count }}</div>
+      <div class="eco-note">Dalam proses</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Siap jual</div>
+      <div class="stat-value">{{ ready_count }}</div>
+      <div class="eco-note">Batch selesai</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Total berat</div>
+      <div class="stat-value">{{ total_weight|weight_id }}</div>
+      <div class="eco-note">Semua batch</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Tahap</div>
+      <div class="stat-value">{{ stages|length }}</div>
+      <div class="text-muted-bb" style="font-size:12px;">Diterima &rarr; Siap jual</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="bb-card">
+      <h2 class="card-title-bb mb-3">Batch pengolahan</h2>
+      {% if batches %}
+        <div class="d-flex flex-column gap-3">
+          {% for b in batches %}
+            <div class="p-3 rounded-3" style="border:1px solid var(--line);">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <div class="fw-bold">Batch #{{ b.batch_code }} · {{ b.material }}</div>
+                  <div class="text-muted-bb" style="font-size:13px;">
+                    {{ b.weight|weight_id }} · {{ b.stage }} · {{ b.created_at|date_id }}
+                  </div>
+                </div>
+                {% if b.next_stage %}
+                  <form method="post" action="{{ url_for('pengepul.lanjut_batch', batch_id=b.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-bb-primary btn-bb-sm">Lanjut: {{ b.next_stage }}</button>
+                  </form>
+                {% else %}
+                  <span class="badge-bb badge-success">Siap jual</span>
+                {% endif %}
+              </div>
+              <div class="bb-progress">
+                <div class="bb-progress-fill" style="width:{{ b.progress_percent }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted-bb mb-0">Belum ada batch pengolahan. Tambahkan batch baru di panel kanan.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bb-card">
+      <h2 class="card-title-bb mb-3">Tambah batch</h2>
+      <form method="post" action="{{ url_for('pengepul.pengolahan') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label for="material" class="form-label-bb">Material</label>
+          <select id="material" name="material" class="bb-select" required>
+            {% for m in materials %}
+              <option value="{{ m }}">{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="weight" class="form-label-bb">Berat (kg)</label>
+          <input type="number" step="0.1" min="0.1" id="weight" name="weight" class="bb-input" placeholder="Contoh: 12" required>
+        </div>
+        <button type="submit" class="btn-bb-primary w-100 mb-2">Mulai batch</button>
+        <div class="text-muted-bb" style="font-size:12px;">
+          Urutan tahap: Diterima &rarr; Pencucian &rarr; Pencacahan &rarr; Pelletizing &rarr; Siap jual.
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

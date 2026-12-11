@@ -1,0 +1,150 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Scan Kemasan AI — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="mx-auto" style="max-width:560px;">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h1 class="section-title mb-0">Scan kemasan AI</h1>
+      <a href="{{ url_for('public.products') }}" class="btn-bb-outline btn-bb-sm">Kembali ke Produk</a>
+    </div>
+
+    <div class="bb-tabs">
+      <button type="button" id="tabPhotoBtn" class="bb-tab active bg-transparent border-0" onclick="switchScanTab('photo')">Foto kemasan</button>
+      <button type="button" id="tabBarcodeBtn" class="bb-tab bg-transparent border-0" onclick="switchScanTab('barcode')">Barcode</button>
+    </div>
+
+    <div id="panePhoto">
+      {% if error_message %}
+        <div class="p-3 rounded-3 mb-3" style="background:var(--danger-bg);color:var(--danger);font-size:13px;font-weight:600;">
+          {{ error_message }}
+        </div>
+      {% endif %}
+
+      {% if scan_result %}
+        <div class="bb-card mb-3">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h2 class="card-title-bb mb-0">{{ scan_result.predicted_product }}</h2>
+              <div class="text-muted-bb" style="font-size:13px;">
+                {{ 'Rekomendasi identifikasi AI' if scan_result.is_confident else 'Keyakinan rendah — periksa manual di Indeks Produk' }}
+              </div>
+            </div>
+            <span class="badge-bb {{ scan_result.predicted_status|badge_class }}">{{ scan_result.predicted_status }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between py-2" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;">
+            <span class="text-muted-bb">Material perkiraan</span>
+            <strong>{{ scan_result.predicted_material }}</strong>
+          </div>
+
+          <div class="mt-3">
+            <div class="d-flex justify-content-between mb-1" style="font-size:13px;">
+              <span>Keyakinan AI</span>
+              <strong>{{ scan_result.confidence }}%</strong>
+            </div>
+            <div class="bb-progress">
+              <div class="bb-progress-fill" style="width:{{ scan_result.confidence }}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-card mb-3">
+          <h3 class="card-title-bb">Cara setor yang disarankan</h3>
+          <p class="text-muted-bb mb-0">{{ scan_result.instructions }}</p>
+        </div>
+
+        <div class="d-flex flex-column gap-2 mb-2">
+          {% if scan_result.is_confident %}
+            <a href="{{ url_for('public.locations') }}" class="btn-bb-primary w-100">Lihat lokasi setor</a>
+            <a href="{{ url_for('public.products') }}" class="btn-bb-outline w-100">Hasil kurang tepat? Cari di Indeks Produk</a>
+          {% else %}
+            <a href="{{ url_for('public.products') }}" class="btn-bb-primary w-100">Cari manual di Indeks Produk</a>
+            <a href="{{ url_for('penyetor.scan') }}" class="btn-bb-outline w-100">Ulangi foto kemasan</a>
+          {% endif %}
+        </div>
+
+        <p class="text-muted-bb text-center" style="font-size:12px;">
+          Hasil berupa perkiraan AI dan tidak otomatis membuat setoran/poin. Status resmi merujuk pada Indeks Produk.
+        </p>
+      {% else %}
+        <form method="post" action="{{ url_for('penyetor.scan') }}" enctype="multipart/form-data" id="scanForm">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+          <div class="bb-card text-center py-5 mb-3" style="border-style:dashed;">
+            <div id="scanPreviewText" class="text-muted-bb">
+              Arahkan kamera ke kemasan atau pilih foto dari galeri.<br>
+              <small>Format JPG, PNG, atau WEBP (maks. 4 MB).</small>
+            </div>
+            <img id="scanPreviewImg" src="" alt="Pratinjau foto kemasan" class="img-fluid rounded-3 mt-2 d-none" style="max-height:220px;">
+          </div>
+
+          <p class="text-muted-bb mb-3" style="font-size:13px;">
+            Merek terhapus atau barcode rusak? Foto bagian label, bentuk botol, dan simbol daur ulang pada kemasan.
+          </p>
+
+          <input type="file" id="cameraInput" name="photo" accept="image/*" capture="environment" class="d-none">
+          <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp" class="d-none">
+
+          <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn-bb-primary w-100" onclick="document.getElementById('cameraInput').click()">Ambil foto</button>
+            <button type="button" class="btn-bb-outline w-100" onclick="document.getElementById('galleryInput').click()">Pilih dari galeri</button>
+            <button type="submit" id="submitScanBtn" class="btn-bb-primary w-100 d-none">Analisis foto sekarang</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+
+    {# BR-15: Barcode hanya placeholder belum tersedia di MVP #}
+    <div id="paneBarcode" class="d-none">
+      <div class="bb-card text-center py-5">
+        <span class="badge-bb badge-info mb-3">Segera Hadir</span>
+        <h2 class="card-title-bb">Scan Barcode belum tersedia pada MVP</h2>
+        <p class="text-muted-bb mb-4">
+          Gunakan tab <strong>Foto kemasan</strong> untuk identifikasi berbasis foto atau cari langsung di Indeks Produk.
+        </p>
+        <button type="button" class="btn-bb-primary" onclick="switchScanTab('photo')">Gunakan Foto Kemasan</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function switchScanTab(tab) {
+    const isPhoto = tab === "photo";
+    document.getElementById("panePhoto").classList.toggle("d-none", !isPhoto);
+    document.getElementById("paneBarcode").classList.toggle("d-none", isPhoto);
+    document.getElementById("tabPhotoBtn").classList.toggle("active", isPhoto);
+    document.getElementById("tabBarcodeBtn").classList.toggle("active", !isPhoto);
+  }
+
+  const cameraInput = document.getElementById("cameraInput");
+  const galleryInput = document.getElementById("galleryInput");
+  const previewImg = document.getElementById("scanPreviewImg");
+  const previewText = document.getElementById("scanPreviewText");
+  const submitBtn = document.getElementById("submitScanBtn");
+
+  function handleSelectedFile(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    if (inputEl === galleryInput) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      cameraInput.files = dt.files;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      previewImg.src = e.target.result;
+      previewImg.classList.remove("d-none");
+      previewText.textContent = "Foto dipilih: " + file.name;
+      submitBtn.classList.remove("d-none");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  if (cameraInput) cameraInput.addEventListener("change", () => handleSelectedFile(cameraInput));
+  if (galleryInput) galleryInput.addEventListener("change", () => handleSelectedFile(galleryInput));
+</script>
+{% endblock %}

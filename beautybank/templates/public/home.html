@@ -1,0 +1,160 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Beauty Bank — Setor Kemasan Kosmetik, Dapat Poin{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <div class="eyebrow">Bank Sampah Khusus Kosmetik</div>
+      <h1 class="hero-title">
+        Setor kemasan kosmetik,<br>
+        <span class="hero-accent">dapat poin</span>, tukar hadiah.
+      </h1>
+      <p class="lead-copy mb-4">
+        Pilah kemasan kosongmu, setor ke drop-box terdekat atau minta jemput.
+        Kumpulkan poin dari setoran terverifikasi dan tukarkan dengan voucher dari brand favoritmu.
+      </p>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        {% if current_user and current_user.role == 'penyetor' %}
+          <a href="{{ url_for('penyetor.dashboard') }}" class="btn-bb-primary">Buka Dashboard Saya</a>
+          <a href="{{ url_for('penyetor.deposits', ajukan='1') }}" class="btn-bb-outline">Ajukan jemput</a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn-bb-primary">Daftar gratis</a>
+          <a href="{{ url_for('auth.login') }}" class="btn-bb-outline">Masuk</a>
+        {% endif %}
+      </div>
+
+      <div class="d-flex flex-wrap gap-4 pt-3" style="border-top:1px solid var(--line);">
+        <div>
+          <div class="stat-value">{{ impact.total_weight|weight_id }}</div>
+          <div class="text-muted-bb">Kemasan terkumpul</div>
+        </div>
+        <div>
+          <div class="stat-value">{{ impact.active_depositors|num_id }}</div>
+          <div class="text-muted-bb">Penyetor aktif</div>
+        </div>
+        <div>
+          <div class="stat-value">{{ impact.active_dropboxes|num_id }}</div>
+          <div class="text-muted-bb">Drop-box aktif</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="hero-visual">
+        <span class="hero-dot-eco" style="width:42px;height:42px;top:24px;left:28px;"></span>
+        <div class="hero-bottle-card">
+          <div class="hero-bottle-cap"></div>
+          <div class="eyebrow mb-1">PET · HDPE</div>
+          <div class="fw-bold" style="color:var(--ink);">Siap Daur Ulang</div>
+          <div class="eco-note mt-2">Bersih &amp; Kering</div>
+        </div>
+        <span class="hero-dot-eco" style="width:28px;height:28px;bottom:26px;right:28px;"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="eyebrow">Cara Kerja</div>
+  <h2 class="section-title mb-4">Tiga langkah, dampak nyata.</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="bb-card h-100">
+        <div class="step-badge">1</div>
+        <h3 class="card-title-bb">Pilah &amp; bersihkan</h3>
+        <p class="text-muted-bb mb-0">
+          Kosongkan dan bilas kemasan kosmetik. Pisahkan tutup dari badan kemasan sesuai material.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="bb-card h-100">
+        <div class="step-badge">2</div>
+        <h3 class="card-title-bb">Setor atau jemput</h3>
+        <p class="text-muted-bb mb-0">
+          Antar ke drop-box terdekat, atau ajukan penjemputan lewat aplikasi. Minimal 2 kg untuk jemput.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="bb-card h-100">
+        <div class="step-badge">3</div>
+        <h3 class="card-title-bb">Tukar poin</h3>
+        <p class="text-muted-bb mb-0">
+          Poin masuk setelah penimbangan dan verifikasi. Tukarkan dengan voucher, produk, atau donasikan.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bb-section-alt py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+      <div>
+        <div class="eyebrow">Mitra</div>
+        <h2 class="section-title mb-1">Brand yang mendukung take-back.</h2>
+        <p class="text-muted-bb mb-0">Kembalikan kemasan dari brand mitra dan dapatkan hadiah langsung dari mereka.</p>
+      </div>
+      <a href="{{ url_for('public.partners') }}" class="btn-bb-outline">Lihat semua mitra</a>
+    </div>
+
+    {% if brands %}
+      <div class="row g-3">
+        {% for brand in brands %}
+          <div class="col-sm-6 col-lg-3">
+            <div class="bb-card h-100">
+              <div class="icon-tile mb-3">{{ brand.brand_name[:2]|upper }}</div>
+              <h3 class="card-title-bb">{{ brand.brand_name }}</h3>
+              <p class="text-muted-bb mb-0">{{ brand.category }} · {{ brand.program_summary }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bb-card text-center text-muted-bb">Belum ada brand mitra aktif yang terdaftar.</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+    <div>
+      <div class="eyebrow">Dampak</div>
+      <h2 class="section-title mb-0">Angka yang tumbuh bersama.</h2>
+    </div>
+    <a href="{{ url_for('public.impact') }}" class="btn-bb-outline btn-bb-sm">Lihat detail dampak</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-6 col-lg-3">
+      <div class="bb-card h-100">
+        <div class="eyebrow" style="color:var(--ink-muted);">Kemasan Diterima</div>
+        <div class="stat-value">{{ impact.total_items|num_id }} pcs</div>
+        <div class="eco-note mt-1">Dari setoran terverifikasi</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bb-card h-100">
+        <div class="eyebrow" style="color:var(--ink-muted);">Berat Terkumpul</div>
+        <div class="stat-value">{{ impact.total_weight|weight_id }}</div>
+        <div class="eco-note mt-1">{{ impact.total_deposits|num_id }} transaksi sah</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bb-card h-100">
+        <div class="eyebrow" style="color:var(--ink-muted);">Penyetor Aktif</div>
+        <div class="stat-value">{{ impact.active_depositors|num_id }}</div>
+        <div class="eco-note mt-1">Akun aktif terdaftar</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bb-card h-100">
+        <div class="eyebrow" style="color:var(--ink-muted);">Poin Ditukar</div>
+        <div class="stat-value">{{ impact.points_redeemed|num_id }}</div>
+        <div class="eco-note mt-1">Voucher &amp; donasi</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

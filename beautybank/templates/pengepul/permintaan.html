@@ -1,0 +1,158 @@
+{% extends 'pengepul/base_pengepul.html' %}
+{% block title %}Permintaan Jemput — Portal Pengepul | Beauty Bank{% endblock %}
+{% block page_heading %}Permintaan{% endblock %}
+{% block page_subheading %}Permintaan · Pengepul{% endblock %}
+
+{% block portal_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Menunggu</div>
+      <div class="stat-value">{{ kpis.waiting }}</div>
+      <div class="eco-note">Perlu respons</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Dijadwalkan</div>
+      <div class="stat-value">{{ kpis.scheduled }}</div>
+      <div class="eco-note">Akan dijemput</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Selesai</div>
+      <div class="stat-value">{{ kpis.completed }}</div>
+      <div class="eco-note">Terverifikasi</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="bb-card">
+      <div class="text-muted-bb" style="font-size:13px;">Ditolak</div>
+      <div class="stat-value">{{ kpis.rejected }}</div>
+      <div class="text-muted-bb" style="font-size:12px;">Riwayat</div>
+    </div>
+  </div>
+</div>
+
+<div class="bb-card mb-4">
+  <h2 class="card-title-bb mb-3">Permintaan jemput</h2>
+  {% if requests_list %}
+    <div class="d-flex flex-column gap-3">
+      {% for req in requests_list %}
+        <div class="p-3 rounded-3" style="border:1px solid var(--line);">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-bold">#{{ req.request_code }} · {{ req.user.name }}</div>
+              <div class="text-muted-bb" style="font-size:13px;">
+                {{ req.material }} · Est. {{ req.estimated_weight|weight_id }} · Jadwal {{ req.requested_at|datetime_id }}
+              </div>
+              <div class="text-muted-bb" style="font-size:12px;">
+                Alamat: {{ req.address }}
+                {% if req.note %} · Catatan: {{ req.note }}{% endif %}
+                {% if req.image_path %}
+                  · <a href="{{ url_for('files.get_pickup_photo', pickup_id=req.id) }}" target="_blank">Lihat foto kemasan</a>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="badge-bb {{ req.status|badge_class }}">{{ req.status }}</span>
+              {% if req.status == 'Menunggu' %}
+                <form method="post" action="{{ url_for('pengepul.respond_pickup', pickup_id=req.id) }}">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="accept">
+                  <button type="submit" class="btn-bb-primary btn-bb-sm">Terima</button>
+                </form>
+                <form method="post" action="{{ url_for('pengepul.respond_pickup', pickup_id=req.id) }}">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="reject">
+                  <button type="submit" class="btn-bb-outline btn-bb-sm">Tolak</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if req.status == 'Dijadwalkan' %}
+            <form method="post" action="{{ url_for('pengepul.finish_pickup', pickup_id=req.id) }}"
+                  class="row g-2 align-items-end mt-3 pt-3" style="border-top:1px solid var(--line);">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <div class="col-sm-3">
+                <label class="form-label-bb">Material aktual</label>
+                <select name="actual_material" class="bb-select">
+                  {% for m in materials %}
+                    <option value="{{ m }}" {{ 'selected' if m == req.material }}>{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <label class="form-label-bb">Berat aktual (kg)</label>
+                <input type="number" step="0.1" min="0.1" name="actual_weight" value="{{ req.estimated_weight }}" class="bb-input" required>
+              </div>
+              <div class="col-sm-3">
+                <label class="form-label-bb">Jumlah pcs</label>
+                <input type="number" min="1" name="item_count" value="10" class="bb-input" required>
+              </div>
+              <div class="col-sm-3">
+                <button type="submit" class="btn-bb-primary w-100">Tandai selesai</button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada permintaan jemput saat ini.</p>
+  {% endif %}
+</div>
+
+<div class="bb-card">
+  <h2 class="card-title-bb mb-1">Catat &amp; verifikasi setoran drop-box</h2>
+  <p class="text-muted-bb mb-3" style="font-size:13px;">
+    Pencatatan berat aktual drop-box oleh petugas/pengepul resmi. Poin dikreditkan otomatis sesuai tarif material aktif.
+  </p>
+  <form method="post" action="{{ url_for('pengepul.record_dropbox_deposit') }}" class="row g-3">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-4">
+      <label class="form-label-bb">Penyetor</label>
+      <select name="depositor_id" class="bb-select" required>
+        <option value="">Pilih akun penyetor...</option>
+        {% for d in depositors %}
+          <option value="{{ d.id }}">{{ d.name }} ({{ d.email }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label-bb">Lokasi drop-box</label>
+      <select name="location_id" class="bb-select" required>
+        {% for loc in locations %}
+          <option value="{{ loc.id }}">{{ loc.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label-bb">Material</label>
+      <select name="material" class="bb-select" required>
+        {% for m in materials %}
+          <option value="{{ m }}">{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Berat aktual (kg)</label>
+      <input type="number" step="0.1" min="0.1" name="actual_weight" class="bb-input" placeholder="Contoh: 1.5" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Jumlah kemasan (pcs)</label>
+      <input type="number" min="1" name="item_count" value="5" class="bb-input" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label-bb">Catatan kemasan</label>
+      <input type="text" name="product_note" class="bb-input" placeholder="Contoh: Botol toner HDPE">
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="submit" class="btn-bb-primary w-100">Verifikasi</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

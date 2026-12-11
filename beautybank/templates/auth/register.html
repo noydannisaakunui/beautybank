@@ -1,0 +1,173 @@
+{% extends 'layouts/base.html' %}
+{% set show_chatbot = false %}
+{% block title %}Daftar — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="bb-card mx-auto" style="max-width:500px;">
+    <a href="{{ url_for('public.home') }}" class="d-inline-block mb-3" style="font-size:13px;">&larr; Beranda</a>
+
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center gap-2 mb-2">
+        {% include 'partials/logo.html' %}
+        <span class="fw-bold">Beauty Bank</span>
+      </div>
+      {% if selected_role == 'penyetor' %}
+        <h1 class="form-title">Daftar akun Penyetor</h1>
+        <p class="text-muted-bb mb-0">Mulai setor kemasan kosong dan kumpulkan poin.</p>
+      {% elif selected_role in ('pengepul', 'brand') %}
+        <h1 class="form-title">Ajukan kemitraan</h1>
+        <p class="text-muted-bb mb-0">Isi data usaha Anda untuk diverifikasi Admin.</p>
+      {% else %}
+        <h1 class="form-title">Akun Admin internal</h1>
+        <p class="text-muted-bb mb-0">Admin tidak dapat mendaftar secara mandiri.</p>
+      {% endif %}
+    </div>
+
+    <div class="mb-4">
+      <div class="form-label-bb">Daftar sebagai</div>
+      <div class="row g-2">
+        {% for role_val, role_label in [('penyetor', 'Penyetor'), ('pengepul', 'Pengepul'), ('brand', 'Brand'), ('admin', 'Admin')] %}
+          <div class="col-6">
+            <a href="{{ url_for('auth.register', role=role_val) }}"
+               class="w-100 {{ 'btn-bb-primary' if selected_role == role_val else 'btn-bb-outline' }} btn-bb-sm">
+              {{ role_label }}
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if selected_role == 'admin' %}
+      <div class="p-3 rounded-3 mb-3" style="background:var(--info-bg);color:var(--info);font-size:14px;">
+        Akun Admin Beauty Bank dibuat langsung oleh tim pengelola internal. Jika Anda sudah memiliki akun internal, silakan masuk melalui halaman Masuk.
+      </div>
+      <a href="{{ url_for('auth.login', role='admin') }}" class="btn-bb-primary w-100">Masuk sebagai Admin</a>
+    {% else %}
+      {% if errors.get('form') %}
+        <div class="p-3 rounded-3 mb-3" style="background:var(--danger-bg);color:var(--danger);font-size:13px;font-weight:600;">
+          {{ errors.get('form') }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.register', role=selected_role) }}" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="role" value="{{ selected_role }}">
+
+        {% if selected_role == 'penyetor' %}
+          <div class="mb-3">
+            <label for="name" class="form-label-bb">Nama lengkap</label>
+            <input type="text" id="name" name="name" value="{{ form_data.get('name', '') }}" class="bb-input" placeholder="Nama lengkap Anda" required>
+            {% if errors.get('name') %}<div class="field-error">{{ errors.get('name') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label-bb">E-mail</label>
+            <input type="email" id="email" name="email" value="{{ form_data.get('email', '') }}" class="bb-input" placeholder="nama@email.com" required>
+            {% if errors.get('email') %}<div class="field-error">{{ errors.get('email') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label-bb">Kata sandi</label>
+            <input type="password" id="password" name="password" class="bb-input" placeholder="Min. 8 karakter" required>
+            {% if errors.get('password') %}<div class="field-error">{{ errors.get('password') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="password_confirm" class="form-label-bb">Konfirmasi kata sandi</label>
+            <input type="password" id="password_confirm" name="password_confirm" class="bb-input" placeholder="Ulangi kata sandi" required>
+            {% if errors.get('password_confirm') %}<div class="field-error">{{ errors.get('password_confirm') }}</div>{% endif %}
+          </div>
+        {% else %}
+          <div class="mb-3">
+            <label for="business_name" class="form-label-bb">{{ 'Nama brand' if selected_role == 'brand' else 'Nama usaha' }}</label>
+            <input type="text" id="business_name" name="business_name" value="{{ form_data.get('business_name', '') }}" class="bb-input" placeholder="{{ 'Nama brand kosmetik' if selected_role == 'brand' else 'Contoh: CV Hijau Lestari' }}" required>
+            {% if errors.get('business_name') %}<div class="field-error">{{ errors.get('business_name') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="pic_name" class="form-label-bb">Nama penanggung jawab</label>
+            <input type="text" id="pic_name" name="pic_name" value="{{ form_data.get('pic_name', '') }}" class="bb-input" placeholder="Nama lengkap penanggung jawab" required>
+            {% if errors.get('pic_name') %}<div class="field-error">{{ errors.get('pic_name') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label-bb">E-mail</label>
+            <input type="email" id="email" name="email" value="{{ form_data.get('email', '') }}" class="bb-input" placeholder="nama@usaha.com" required>
+            {% if errors.get('email') %}<div class="field-error">{{ errors.get('email') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label-bb">No. HP</label>
+            <input type="text" id="phone" name="phone" value="{{ form_data.get('phone', '') }}" class="bb-input" placeholder="08xx-xxxx-xxxx" required>
+            {% if errors.get('phone') %}<div class="field-error">{{ errors.get('phone') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="address" class="form-label-bb">Alamat usaha</label>
+            <input type="text" id="address" name="address" value="{{ form_data.get('address', '') }}" class="bb-input" placeholder="Alamat lengkap usaha / gudang" required>
+            {% if errors.get('address') %}<div class="field-error">{{ errors.get('address') }}</div>{% endif %}
+          </div>
+
+          {% if selected_role == 'pengepul' %}
+            <div class="mb-3">
+              <label for="operating_area" class="form-label-bb">Area operasi</label>
+              <input type="text" id="operating_area" name="operating_area" value="{{ form_data.get('operating_area', '') }}" class="bb-input" placeholder="Contoh: Depok &amp; Jakarta Selatan">
+            </div>
+            <div class="mb-3">
+              <div class="form-label-bb">Material yang dikumpulkan</div>
+              <div class="d-flex flex-wrap gap-2">
+                {% for mat in materials %}
+                  <label class="chip" style="gap:0.35rem;">
+                    <input type="checkbox" name="materials" value="{{ mat }}" checked>
+                    <span>{{ mat }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <div class="mb-3">
+              <label for="website" class="form-label-bb">Website brand (opsional)</label>
+              <input type="url" id="website" name="website" value="{{ form_data.get('website', '') }}" class="bb-input" placeholder="https://brandanda.id">
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="password" class="form-label-bb">Kata sandi</label>
+            <input type="password" id="password" name="password" class="bb-input" placeholder="Min. 8 karakter" required>
+            {% if errors.get('password') %}<div class="field-error">{{ errors.get('password') }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="nib_document" class="form-label-bb">Unggah dokumen usaha (NIB) — PDF, JPG, atau PNG (maks. 4 MB)</label>
+            <input type="file" id="nib_document" name="nib_document" accept=".pdf,.jpg,.jpeg,.png" class="bb-input" required>
+            {% if errors.get('nib_document') %}<div class="field-error">{{ errors.get('nib_document') }}</div>{% endif %}
+          </div>
+        {% endif %}
+
+        <div class="mb-4">
+          <label class="d-flex align-items-center gap-2" style="font-size:13px;cursor:pointer;">
+            <input type="checkbox" name="agree_terms" value="1" required>
+            <span>Saya setuju dengan <a href="{{ url_for('public.terms') }}" target="_blank">Syarat &amp; Ketentuan</a></span>
+          </label>
+          {% if errors.get('agree_terms') %}<div class="field-error">{{ errors.get('agree_terms') }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn-bb-primary w-100 mb-2">
+          {{ 'Daftar sekarang' if selected_role == 'penyetor' else 'Kirim pengajuan' }}
+        </button>
+
+        {% if selected_role in ('pengepul', 'brand') %}
+          <div class="text-center text-muted-bb mb-2" style="font-size:12px;">
+            Diverifikasi Admin dalam 1–3 hari kerja.
+          </div>
+        {% endif %}
+      </form>
+
+      <div class="text-center text-muted-bb mt-3" style="font-size:13px;">
+        Sudah punya akun? <a href="{{ url_for('auth.login', role=selected_role) }}">Masuk di sini</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Dashboard Penyetor — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+  <div class="bb-card mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="section-title mb-1">Halo, {{ current_user.name }}!</h1>
+        <div class="d-flex flex-wrap align-items-center gap-2 text-muted-bb">
+          <span>Saldo poin <strong style="color:var(--ink);">{{ point_summary.balance|num_id }}</strong></span>
+          <span>·</span>
+          <span class="badge-bb badge-warning">{{ point_summary.name }}</span>
+          <span>·</span>
+          {% if point_summary.next_level_name %}
+            <span>{{ point_summary.points_to_next|num_id }} poin lagi ke {{ point_summary.next_level_name }}</span>
+          {% else %}
+            <span>Level tertinggi tercapai ({{ point_summary.badge }})</span>
+          {% endif %}
+        </div>
+      </div>
+      <a href="{{ url_for('penyetor.deposits', tab='jemput', ajukan='1') }}" class="btn-bb-primary">Ajukan jemput</a>
+    </div>
+    <div class="bb-progress">
+      <div class="bb-progress-fill" style="width:{{ point_summary.progress_percent }}%;"></div>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-4">
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for('public.locations') }}" class="btn-bb-outline w-100">Setor</a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for('penyetor.deposits', tab='jemput', ajukan='1') }}" class="btn-bb-outline w-100">Jemput</a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for('penyetor.rewards') }}" class="btn-bb-outline w-100">Tukar poin</a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for('penyetor.rewards', kategori='Donasi') }}" class="btn-bb-outline w-100">Donasi</a>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <div class="fw-bold mb-2">Drop-box terdekat</div>
+    {% if nearest_location %}
+      <div class="bb-card d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+        <div>
+          <div class="fw-bold">{{ nearest_location.name }}</div>
+          <div class="text-muted-bb" style="font-size:13px;">
+            {{ nearest_location.address }} · {{ nearest_location.accepted_materials|join(', ') }}
+          </div>
+        </div>
+        <a href="{{ url_for('public.locations') }}" class="btn-bb-outline btn-bb-sm">Lihat</a>
+      </div>
+    {% else %}
+      <div class="bb-card text-muted-bb">Belum ada titik drop-box aktif.</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div class="fw-bold">Artikel terpopuler</div>
+      <a href="{{ url_for('public.education') }}" style="font-size:13px;font-weight:700;">Lihat semua</a>
+    </div>
+    {% if popular_article %}
+      <a href="{{ url_for('public.article_detail', article_id=popular_article.id) }}" class="text-decoration-none d-block">
+        <div class="bb-card d-flex align-items-center gap-3 py-3">
+          <div class="icon-tile">{{ popular_article.topic[:2]|upper }}</div>
+          <div>
+            <div class="fw-bold" style="color:var(--ink);">{{ popular_article.title }}</div>
+            <div class="text-muted-bb" style="font-size:12px;">{{ popular_article.topic }} · {{ popular_article.read_minutes }} mnt baca</div>
+          </div>
+        </div>
+      </a>
+    {% else %}
+      <div class="bb-card text-muted-bb">Belum ada artikel edukasi dipublikasikan.</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-5">
+    <div class="eyebrow">Cara Kerja</div>
+    <h2 class="section-title mb-3">Tiga langkah, dampak nyata.</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="bb-card h-100">
+          <div class="step-badge">1</div>
+          <h3 class="card-title-bb">Pilah &amp; bersihkan</h3>
+          <p class="text-muted-bb mb-0">Kosongkan dan bilas kemasan kosmetik. Pisahkan tutup sesuai material.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bb-card h-100">
+          <div class="step-badge">2</div>
+          <h3 class="card-title-bb">Setor atau jemput</h3>
+          <p class="text-muted-bb mb-0">Antar ke drop-box terdekat, atau ajukan penjemputan minimal 2 kg.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bb-card h-100">
+          <div class="step-badge">3</div>
+          <h3 class="card-title-bb">Tukar poin</h3>
+          <p class="text-muted-bb mb-0">Poin masuk setelah verifikasi. Tukarkan dengan voucher, produk, atau donasi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

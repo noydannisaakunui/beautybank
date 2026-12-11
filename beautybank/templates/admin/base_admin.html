@@ -1,0 +1,17 @@
+{% extends 'layouts/portal.html' %}
+{% block portal_initial %}A{% endblock %}
+{% block portal_name %}Admin{% endblock %}
+{% block portal_subtitle %}Portal Admin{% endblock %}
+
+{% block portal_nav %}
+  <a href="{{ url_for('admin.dashboard') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'admin.dashboard' }}">Dashboard</a>
+  <a href="{{ url_for('admin.content') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'admin.content' }}">Konten</a>
+  <a href="{{ url_for('admin.locations') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'admin.locations' }}">Lokasi</a>
+  <a href="{{ url_for('admin.points') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'admin.points' }}">Poin</a>
+  <a href="{{ url_for('admin.partners') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'admin.partners' }}">Mitra</a>
+  <a href="{{ url_for('admin.reports') }}" class="portal-nav-link {{ 'active' if request.endpoint == 'admin.reports' }}">Laporan</a>
+{% endblock %}
+
+{% block header_actions %}
+  <a href="{{ url_for('admin.export_report', periode='month') }}" class="btn-bb-outline btn-bb-sm">Unduh</a>
+{% endblock %}

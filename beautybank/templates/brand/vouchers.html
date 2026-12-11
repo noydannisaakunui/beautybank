@@ -1,0 +1,89 @@
+{% extends 'brand/base_brand.html' %}
+{% block title %}Kelola Voucher — Portal Brand | Beauty Bank{% endblock %}
+{% block page_heading %}Voucher{% endblock %}
+{% block page_subheading %}Tambah dan kelola voucher reward milik {{ profile.brand_name }}{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card mb-4">
+  <h2 class="card-title-bb mb-3">Tambah voucher baru</h2>
+  <form method="post" action="{{ url_for('brand.vouchers') }}" class="row g-3">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-5">
+      <label class="form-label-bb">Nama voucher / reward</label>
+      <input type="text" name="name" class="bb-input" placeholder="Contoh: Diskon 20% semua produk" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label-bb">Jenis</label>
+      <select name="reward_type" class="bb-select">
+        <option value="Voucher">Voucher</option>
+        <option value="Produk">Produk</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label-bb">Poin</label>
+      <input type="number" min="1" name="point_cost" class="bb-input" placeholder="400" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Stok</label>
+      <input type="number" min="0" name="stock" class="bb-input" placeholder="50" required>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label-bb">Deskripsi singkat (opsional)</label>
+      <input type="text" name="description" class="bb-input" placeholder="Keterangan singkat hadiah">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label-bb">Ketentuan penggunaan (opsional)</label>
+      <input type="text" name="terms" class="bb-input" placeholder="Contoh: Berlaku di gerai resmi">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Berlaku hingga (opsional)</label>
+      <input type="date" name="expiry_date" class="bb-input">
+    </div>
+    <div class="col-12">
+      <button type="submit" class="btn-bb-primary">Simpan voucher</button>
+    </div>
+  </form>
+</div>
+
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Daftar voucher milik brand</h2>
+  {% if rewards %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Voucher</th>
+            <th>Jenis</th>
+            <th>Poin</th>
+            <th>Stok</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rewards %}
+            {% set st = 'Habis' if r.stock <= 0 else ('Aktif' if r.active else 'Nonaktif') %}
+            <tr>
+              <td class="fw-semibold">{{ r.name }}</td>
+              <td>{{ r.reward_type }}</td>
+              <td>{{ r.point_cost|num_id }}</td>
+              <td>{{ r.stock }}</td>
+              <td><span class="badge-bb {{ st|badge_class }}">{{ st }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('brand.toggle_voucher', reward_id=r.id) }}">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn-bb-tint btn-bb-sm">
+                    {{ 'Nonaktifkan' if r.active else 'Aktifkan' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada voucher terdaftar.</p>
+  {% endif %}
+</div>
+{% endblock %}

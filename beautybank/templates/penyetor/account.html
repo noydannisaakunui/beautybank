@@ -1,0 +1,177 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Akun Penyetor — Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="eyebrow">Akun</div>
+  <h1 class="section-title mb-4">Profil &amp; pengaturan.</h1>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="bb-card h-100">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="portal-avatar" style="width:52px;height:52px;font-size:18px;">{{ current_user.name[:1]|upper }}</div>
+          <div>
+            <div class="fw-bold" style="font-size:17px;">{{ current_user.name }}</div>
+            <div class="text-muted-bb" style="font-size:13px;">{{ point_summary.name }} · {{ point_summary.badge }}</div>
+          </div>
+        </div>
+        <div class="bb-progress mb-2">
+          <div class="bb-progress-fill" style="width:{{ point_summary.progress_percent }}%;"></div>
+        </div>
+        <div class="text-muted-bb" style="font-size:13px;">
+          {% if point_summary.next_level_name %}
+            {{ point_summary.points_to_next|num_id }} poin lagi ke {{ point_summary.next_level_name }}
+          {% else %}
+            Anda berada di level tertinggi!
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="bb-card h-100">
+        <div class="form-label-bb">Saldo poin</div>
+        <div class="stat-value mb-1">{{ point_summary.balance|num_id }}</div>
+        <div class="text-muted-bb" style="font-size:13px;">
+          Poin lifetime diperoleh: <strong>{{ point_summary.lifetime_points|num_id }}</strong> · Hadiah ditukar: <strong>{{ vouchers|length }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="bb-card d-flex flex-column gap-2">
+        <div class="fw-bold mb-1">Menu Akun</div>
+        <a href="{{ url_for('penyetor.rewards') }}" class="btn-bb-outline justify-content-between"><span>Katalog hadiah</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('penyetor.deposits', tab='riwayat') }}" class="btn-bb-outline justify-content-between"><span>Riwayat setoran</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('penyetor.account', bagian='voucher') }}" class="btn-bb-outline justify-content-between {{ 'btn-bb-tint' if section in ('ringkasan', 'voucher') }}"><span>Voucher saya</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('penyetor.account', bagian='poin') }}" class="btn-bb-outline justify-content-between {{ 'btn-bb-tint' if section == 'poin' }}"><span>Riwayat poin</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('penyetor.rewards', kategori='Donasi') }}" class="btn-bb-outline justify-content-between"><span>Donasi poin</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('penyetor.account', bagian='level') }}" class="btn-bb-outline justify-content-between {{ 'btn-bb-tint' if section == 'level' }}"><span>Level dan badge</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('penyetor.account', bagian='profil') }}" class="btn-bb-outline justify-content-between {{ 'btn-bb-tint' if section == 'profil' }}"><span>Edit profil</span><span>&rsaquo;</span></a>
+        <a href="{{ url_for('public.contact') }}" class="btn-bb-outline justify-content-between"><span>Bantuan</span><span>&rsaquo;</span></a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="mt-2">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-bb-outline w-100">Keluar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      {% if section == 'poin' %}
+        <div class="bb-card">
+          <h2 class="card-title-bb mb-3">Riwayat poin</h2>
+          {% if ledger %}
+            <div class="bb-table-wrap">
+              <table class="bb-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Keterangan</th>
+                    <th>Perubahan</th>
+                    <th>Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in ledger %}
+                    <tr>
+                      <td>{{ row.created_at|date_id }}</td>
+                      <td>
+                        <div class="fw-semibold">{{ row.description }}</div>
+                        <div class="text-muted-bb" style="font-size:12px;">Ref: {{ row.reference_id }}</div>
+                      </td>
+                      <td>
+                        {% if row.credit > 0 %}
+                          <span class="eco-note">+{{ row.credit|num_id }}</span>
+                        {% else %}
+                          <span style="color:var(--danger);font-weight:700;">-{{ row.debit|num_id }}</span>
+                        {% endif %}
+                      </td>
+                      <td><strong>{{ row.balance_snapshot|num_id }}</strong></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted-bb mb-0">Belum ada riwayat transaksi poin.</p>
+          {% endif %}
+        </div>
+
+      {% elif section == 'level' %}
+        <div class="bb-card">
+          <h2 class="card-title-bb mb-3">Level dan badge lifetime</h2>
+          <p class="text-muted-bb mb-3">Level ditentukan dari total poin lifetime ({{ point_summary.lifetime_points|num_id }} poin), bukan saldo setelah penukaran.</p>
+          <div class="d-flex flex-column gap-2">
+            {% for tier in levels %}
+              {% set unlocked = point_summary.lifetime_points >= tier.min_points %}
+              <div class="p-3 rounded-3 d-flex justify-content-between align-items-center" style="border:1px solid var(--line);">
+                <div>
+                  <div class="fw-bold">{{ tier.name }} — {{ tier.badge }}</div>
+                  <div class="text-muted-bb" style="font-size:13px;">
+                    {% if tier.max_points %}{{ tier.min_points|num_id }}–{{ tier.max_points|num_id }} poin{% else %}{{ tier.min_points|num_id }}+ poin{% endif %}
+                  </div>
+                </div>
+                <span class="badge-bb {{ 'badge-success' if unlocked else 'badge-info' }}">
+                  {{ 'Tercapai' if unlocked else 'Terkunci' }}
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      {% elif section == 'profil' %}
+        <div class="bb-card">
+          <h2 class="card-title-bb mb-3">Edit profil</h2>
+          <form method="post" action="{{ url_for('penyetor.update_profile') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label for="name" class="form-label-bb">Nama lengkap</label>
+              <input type="text" id="name" name="name" value="{{ current_user.name }}" class="bb-input" required>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label-bb">E-mail (identitas login)</label>
+              <input type="email" id="email" name="email" value="{{ current_user.email }}" class="bb-input" required>
+            </div>
+            <div class="mb-3">
+              <label for="phone" class="form-label-bb">Nomor HP</label>
+              <input type="text" id="phone" name="phone" value="{{ current_user.phone or '' }}" class="bb-input" placeholder="08xx-xxxx-xxxx">
+            </div>
+            <div class="mb-4">
+              <label for="address" class="form-label-bb">Alamat</label>
+              <textarea id="address" name="address" rows="2" class="bb-textarea">{{ current_user.address or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn-bb-primary">Simpan perubahan</button>
+          </form>
+        </div>
+
+      {% else %}
+        <div class="bb-card">
+          <h2 class="card-title-bb mb-3">Voucher saya</h2>
+          {% if vouchers %}
+            <div class="d-flex flex-column gap-3">
+              {% for v in vouchers %}
+                <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border:1px solid var(--line);">
+                  <div>
+                    <div class="fw-bold">{{ v.reward.name }} · {{ v.reward.partner_label }}</div>
+                    <div class="text-muted-bb" style="font-size:13px;">
+                      Kode: <strong>{{ v.voucher_code }}</strong> · Berlaku s/d {{ v.expiry_date|date_id }}
+                    </div>
+                  </div>
+                  <span class="badge-bb {{ v.status|badge_class }}">{{ v.status }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted-bb mb-0">
+              Belum ada voucher yang ditukarkan. Kunjungi <a href="{{ url_for('penyetor.rewards') }}">Katalog Hadiah</a>.
+            </p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

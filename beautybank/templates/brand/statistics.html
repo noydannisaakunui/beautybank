@@ -1,0 +1,23 @@
+{% extends 'brand/base_brand.html' %}
+{% block title %}Statistik Brand — Portal Brand | Beauty Bank{% endblock %}
+{% block page_heading %}Statistik{% endblock %}
+{% block page_subheading %}Komposisi material &amp; metrik program {{ profile.brand_name }}{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Komposisi material terkait program</h2>
+  <div class="d-flex flex-column gap-3">
+    {% for c in metrics.composition %}
+      <div>
+        <div class="d-flex justify-content-between mb-1" style="font-size:13px;">
+          <span>{{ c.material }} ({{ c.weight|weight_id }})</span>
+          <strong>{{ c.percent }}%</strong>
+        </div>
+        <div class="bb-progress">
+          <div class="bb-progress-fill" style="width:{{ c.percent }}%;"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

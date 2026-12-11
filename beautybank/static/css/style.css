@@ -1,0 +1,829 @@
+/* ==========================================================================
+   Beauty Bank — Stylesheet Utama
+   Terstruktur per komponen agar mudah dibaca dan dimodifikasi secara manual.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  background-color: var(--bg-page);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   1. Tipografi (PRD 21.5)
+   -------------------------------------------------------------------------- */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 0.5rem;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+
+/* Lora dipakai HANYA pada kata aksen italic hero & logo (PRD 21.5.2) */
+.hero-accent {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.section-title {
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+.form-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.stat-value {
+  font-size: clamp(1.4rem, 2.2vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.card-title-bb {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+
+.text-muted-bb {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.lead-copy {
+  max-width: 54ch;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Navbar & Navigasi
+   -------------------------------------------------------------------------- */
+.bb-navbar {
+  background-color: var(--paper);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.bb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.bb-brand:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.bb-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bb-nav-pill:hover {
+  background-color: var(--accent-tint);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.bb-nav-pill.active {
+  background-color: var(--accent);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+
+.point-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--accent-tint);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.point-pill:hover {
+  text-decoration: none;
+  background-color: var(--pink-200);
+}
+
+/* --------------------------------------------------------------------------
+   3. Tombol & Chip (PRD 21.3: #111 di atas pink-400, JANGAN putih!)
+   -------------------------------------------------------------------------- */
+.btn-bb-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--accent);
+  color: var(--on-brand);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.58rem 1.25rem;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-bb-primary:hover {
+  background-color: var(--accent-hover);
+  color: var(--on-brand);
+  text-decoration: none;
+}
+
+.btn-bb-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-bb-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.15rem;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-bb-outline:hover {
+  background-color: var(--accent-tint);
+  color: var(--ink);
+  border-color: var(--pink-200);
+  text-decoration: none;
+}
+
+.btn-bb-tint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background-color: var(--accent-tint);
+  color: var(--accent-text);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.9rem;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-bb-tint:hover {
+  background-color: var(--pink-200);
+  color: var(--pink-900);
+  text-decoration: none;
+}
+
+.btn-bb-sm {
+  padding: 0.35rem 0.8rem;
+  font-size: 13px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--pink-300);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.chip.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   4. Kartu, Panel, Section & Badge Semantik
+   -------------------------------------------------------------------------- */
+.bb-card {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-card);
+}
+
+.bb-section-alt {
+  background-color: var(--bg-alt);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-visual {
+  background: var(--grad-brand);
+  border-radius: var(--radius-lg);
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-bottle-card {
+  background-color: var(--paper);
+  border-radius: 24px;
+  width: 170px;
+  height: 225px;
+  box-shadow: 0 20px 45px rgba(90, 20, 40, 0.14);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+}
+
+.hero-bottle-cap {
+  position: absolute;
+  top: -18px;
+  width: 68px;
+  height: 24px;
+  background-color: var(--pink-200);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.hero-dot-eco {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--grad-eco);
+}
+
+.step-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: var(--on-brand);
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.icon-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--accent-tint);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.badge-bb {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge-success {
+  background-color: var(--success-bg);
+  color: var(--success);
+}
+
+.badge-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning);
+}
+
+.badge-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge-info {
+  background-color: var(--info-bg);
+  color: var(--info);
+}
+
+/* --------------------------------------------------------------------------
+   5. Progress Bar, Timeline & Grafik Bar
+   -------------------------------------------------------------------------- */
+.bb-progress {
+  height: 8px;
+  background-color: var(--accent-tint);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.bb-progress-fill {
+  height: 100%;
+  background: var(--grad-progress);
+  border-radius: var(--radius-pill);
+}
+
+.timeline-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.timeline-step-bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-tint);
+  margin-bottom: 0.3rem;
+}
+
+.timeline-step.done .timeline-step-bar {
+  background-color: var(--accent);
+}
+
+.timeline-step-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.timeline-step.done .timeline-step-label {
+  color: var(--ink);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  height: 190px;
+  padding-top: 1rem;
+}
+
+.bar-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background-color: var(--accent-tint);
+  transition: height 0.25s ease;
+  min-height: 10px;
+}
+
+.bar-col:last-child .bar-fill {
+  background-color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   6. Tabel & Form
+   -------------------------------------------------------------------------- */
+.bb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+}
+
+.bb-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.bb-table thead th {
+  background-color: var(--accent-tint);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bb-table tbody td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.bb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bb-input,
+.bb-select,
+.bb-textarea {
+  width: 100%;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+.bb-input:focus,
+.bb-select:focus,
+.bb-textarea:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.form-label-bb {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. Layout Portal Sidebar (Pengepul, Brand, Admin)
+   -------------------------------------------------------------------------- */
+.portal-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.portal-sidebar {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.15rem;
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: 84px;
+}
+
+.portal-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.portal-nav-link {
+  display: block;
+  padding: 0.58rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  margin-bottom: 0.2rem;
+}
+
+.portal-nav-link:hover {
+  background-color: var(--accent-tint);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.portal-nav-link.active {
+  background-color: var(--accent-tint);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+  .portal-sidebar {
+    position: static;
+  }
+  .portal-nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .portal-nav-link {
+    margin-bottom: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Tab & Modal
+   -------------------------------------------------------------------------- */
+.bb-tabs {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.25rem;
+}
+
+.bb-tab {
+  padding: 0.6rem 0.15rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+}
+
+.bb-tab.active {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
+  font-weight: 700;
+}
+
+.bb-tab:hover {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.bb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(23, 16, 18, 0.55);
+  z-index: 1060;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.bb-modal-backdrop.open {
+  display: flex;
+}
+
+.bb-modal-panel {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-float);
+}
+
+/* --------------------------------------------------------------------------
+   9. Widget Chatbot FAQ (FR-15)
+   -------------------------------------------------------------------------- */
+.chatbot-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1040;
+  background: var(--accent);
+  color: var(--on-brand);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0.72rem 1.15rem;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+}
+
+.chatbot-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 76px;
+  width: min(360px, calc(100vw - 32px));
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  z-index: 1050;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chatbot-panel.open {
+  display: flex;
+}
+
+.chatbot-header {
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chatbot-messages {
+  padding: 1rem;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.chat-bubble {
+  padding: 0.65rem 0.85rem;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 88%;
+}
+
+.chat-bubble.bot {
+  background-color: var(--bg-page);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  align-self: flex-start;
+}
+
+.chat-bubble.user {
+  background-color: var(--accent);
+  color: var(--on-brand);
+  font-weight: 600;
+  align-self: flex-end;
+}
+
+.chatbot-prompts {
+  padding: 0.4rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chatbot-prompt-btn {
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+}
+
+.chatbot-prompt-btn:hover {
+  background-color: var(--accent-tint);
+}
+
+.chatbot-footer {
+  padding: 0.75rem 1rem 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+/* --------------------------------------------------------------------------
+   10. Footer & Peta
+   -------------------------------------------------------------------------- */
+.bb-footer {
+  border-top: 1px solid var(--line);
+  padding: 1.5rem 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 3rem;
+}
+
+.bb-footer a {
+  color: var(--ink-muted);
+  margin: 0 0.45rem;
+}
+
+.bb-footer a:hover {
+  color: var(--accent-text);
+}
+
+.bb-map-box {
+  width: 100%;
+  height: 380px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background-color: var(--bg-alt);
+  z-index: 1;
+}
+
+.eco-note {
+  color: var(--eco-text);
+  font-size: 13px;
+  font-weight: 600;
+}

@@ -1,0 +1,98 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kelola Konten — Portal Admin | Beauty Bank{% endblock %}
+{% block page_heading %}Konten{% endblock %}
+{% block page_subheading %}Artikel edukasi — hanya status Published yang tampil untuk publik{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card mb-4">
+  <h2 class="card-title-bb mb-3">{{ 'Edit artikel' if edit_article else 'Tambah artikel baru' }}</h2>
+  <form method="post" action="{{ url_for('admin.content') }}" class="row g-3">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% if edit_article %}
+      <input type="hidden" name="article_id" value="{{ edit_article.id }}">
+    {% endif %}
+    <div class="col-md-6">
+      <label class="form-label-bb">Judul artikel</label>
+      <input type="text" name="title" value="{{ edit_article.title if edit_article else '' }}" class="bb-input" placeholder="Contoh: Cara memilah kemasan kosmetik" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Topik</label>
+      <select name="topic" class="bb-select">
+        {% for t in topics %}
+          <option value="{{ t }}" {{ 'selected' if edit_article and edit_article.topic == t }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Status</label>
+      <select name="status" class="bb-select">
+        <option value="Draft" {{ 'selected' if not edit_article or edit_article.status == 'Draft' }}>Draft</option>
+        <option value="Published" {{ 'selected' if edit_article and edit_article.status == 'Published' }}>Published</option>
+      </select>
+    </div>
+    <div class="col-md-9">
+      <label class="form-label-bb">Ringkasan singkat</label>
+      <input type="text" name="summary" value="{{ edit_article.summary if edit_article else '' }}" class="bb-input" placeholder="1–2 kalimat ringkasan artikel">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-bb">Estimasi baca (menit)</label>
+      <input type="number" min="1" name="read_minutes" value="{{ edit_article.read_minutes if edit_article else 3 }}" class="bb-input">
+    </div>
+    <div class="col-12">
+      <label class="form-label-bb">Isi artikel</label>
+      <textarea name="content" rows="4" class="bb-textarea" placeholder="Tulis konten edukasi lengkap di sini..." required>{{ edit_article.content if edit_article else '' }}</textarea>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn-bb-primary">{{ 'Simpan perubahan' if edit_article else '+ Tambah artikel' }}</button>
+      {% if edit_article %}
+        <a href="{{ url_for('admin.content') }}" class="btn-bb-outline">Batal</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Daftar artikel edukasi ({{ articles|length }})</h2>
+  {% if articles %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Judul</th>
+            <th>Topik</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in articles %}
+            <tr>
+              <td class="fw-semibold">{{ a.title }}</td>
+              <td>{{ a.topic }}</td>
+              <td><span class="badge-bb {{ a.status|badge_class }}">{{ a.status }}</span></td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <a href="{{ url_for('admin.content', edit=a.id) }}" class="btn-bb-outline btn-bb-sm">Edit</a>
+                  <form method="post" action="{{ url_for('admin.toggle_article_status', article_id=a.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-bb-tint btn-bb-sm">
+                      {{ 'Jadikan draft' if a.status == 'Published' else 'Publish' }}
+                    </button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin.delete_article', article_id=a.id) }}"
+                        onsubmit="return confirm('Hapus artikel ini?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-bb-outline btn-bb-sm">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada artikel.</p>
+  {% endif %}
+</div>
+{% endblock %}

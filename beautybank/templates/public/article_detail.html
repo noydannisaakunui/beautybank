@@ -1,0 +1,17 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ article.title }} — Edukasi | Beauty Bank{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <a href="{{ url_for('public.education') }}" class="d-inline-block mb-3">&larr; Kembali ke daftar artikel</a>
+
+  <article class="bb-card" style="max-width:760px;">
+    <div class="eyebrow">{{ article.topic }} · {{ article.read_minutes }} mnt baca</div>
+    <h1 class="section-title mb-2">{{ article.title }}</h1>
+    <div class="text-muted-bb mb-4" style="font-size:13px;">
+      Dipublikasikan {{ (article.published_at or article.created_at)|date_id }}
+    </div>
+    <div style="white-space:pre-line;max-width:56ch;">{{ article.content }}</div>
+  </article>
+</section>
+{% endblock %}

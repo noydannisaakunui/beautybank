@@ -1,0 +1,38 @@
+{% extends 'pengepul/base_pengepul.html' %}
+{% block title %}Stok Siap Jual — Portal Pengepul | Beauty Bank{% endblock %}
+{% block page_heading %}Stok{% endblock %}
+{% block page_subheading %}Stok siap jual hasil batch selesai · Total {{ total_ready_weight|weight_id }}{% endblock %}
+
+{% block portal_content %}
+<div class="bb-card">
+  <h2 class="card-title-bb mb-3">Stok material siap jual</h2>
+  {% if stocks %}
+    <div class="bb-table-wrap">
+      <table class="bb-table">
+        <thead>
+          <tr>
+            <th>Kode Batch</th>
+            <th>Material</th>
+            <th>Berat</th>
+            <th>Tanggal Siap</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stocks %}
+            <tr>
+              <td class="fw-bold">#{{ s.batch.batch_code }}</td>
+              <td>{{ s.material }}</td>
+              <td>{{ s.weight|weight_id }}</td>
+              <td>{{ s.created_at|date_id }}</td>
+              <td><span class="badge-bb badge-success">{{ s.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted-bb mb-0">Belum ada stok siap jual. Selesaikan batch hingga tahap <strong>Siap jual</strong> di menu Pengolahan.</p>
+  {% endif %}
+</div>
+{% endblock %}

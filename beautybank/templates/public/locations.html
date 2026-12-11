@@ -1,0 +1,80 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Lokasi Drop-box &amp; Pengepul — Beauty Bank{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="eyebrow">Titik Setor</div>
+  <h1 class="section-title">Lokasi drop-box &amp; pengepul.</h1>
+  <p class="lead-copy mb-4">Filter berdasarkan material yang diterima, lalu lihat titik di peta atau buka rute di layanan peta eksternal.</p>
+
+  <div class="bb-card">
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% for mat in materials %}
+        <a href="{{ url_for('public.locations', material=mat) }}"
+           class="chip {{ 'active' if selected_material == mat }}">{{ mat }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div id="publicLocationMap" class="bb-map-box" aria-label="Peta lokasi drop-box aktif"></div>
+      </div>
+
+      <div class="col-lg-6">
+        {% if locations %}
+          <div class="d-flex flex-column gap-3" style="max-height:380px;overflow-y:auto;">
+            {% for loc in locations %}
+              <div class="p-3 rounded-3" style="border:1px solid var(--line);background:var(--paper);">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <div class="fw-bold">{{ loc.name }}</div>
+                    <div class="text-muted-bb" style="font-size:13px;">
+                      {{ loc.address }} · {{ loc.opening_hours or 'Jam operasional tidak tersedia' }}
+                    </div>
+                  </div>
+                  <span class="badge-bb badge-success">Buka</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-1 my-2">
+                  {% for m in loc.accepted_materials %}
+                    <span class="chip" style="padding:0.18rem 0.65rem;font-size:11px;cursor:default;">{{ m }}</span>
+                  {% endfor %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  {% if loc.has_coordinates %}
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ loc.lat }},{{ loc.lng }}"
+                       target="_blank" rel="noopener noreferrer" class="btn-bb-outline btn-bb-sm">Rute</a>
+                    <button type="button" class="btn-bb-tint btn-bb-sm" data-focus-location="{{ loc.id }}">Lihat di Peta</button>
+                  {% else %}
+                    <span class="text-muted-bb" style="font-size:12px;">Koordinat peta tidak tersedia</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted-bb">
+            Tidak ada lokasi aktif yang menerima material <strong>{{ selected_material }}</strong>.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const locationsData = {{ locations_json | tojson }};
+      window.BeautyBankMaps.initPublicMap("publicLocationMap", locationsData);
+    });
+  </script>
+{% endblock %}

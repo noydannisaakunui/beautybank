@@ -1,0 +1,16 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+        {% set cls = 'badge-success' if category == 'success' else ('badge-danger' if category == 'danger' else ('badge-warning' if category == 'warning' else 'badge-info')) %}
+        <div class="bb-card py-2 px-3 mb-2 d-flex align-items-center justify-content-between" role="alert">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge-bb {{ cls }}">{{ 'Berhasil' if category == 'success' else ('Perhatian' if category == 'warning' else ('Gagal' if category == 'danger' else 'Info')) }}</span>
+            <span>{{ message }}</span>
+          </div>
+          <button type="button" class="btn-bb-outline btn-bb-sm" onclick="this.parentElement.remove()" aria-label="Tutup">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
