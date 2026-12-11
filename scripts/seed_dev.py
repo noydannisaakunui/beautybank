@@ -60,11 +60,11 @@ def _create_dummy_nib(app) -> str:
     return "nib/demo_nib.pdf"
 
 
-def seed_development_data() -> None:
+def seed_development_data(app=None) -> None:
     if os.environ.get("FLASK_ENV") == "production":
         raise SystemExit("ERROR: seed_dev.py tidak boleh dijalankan di environment production.")
 
-    app = create_app("development")
+    app = app or create_app("development")
     with app.app_context():
         if User.query.filter_by(email="sari@beautybank.test").first() is not None:
             print("Data seed development sudah tersedia. Tidak ada perubahan dilakukan.")
