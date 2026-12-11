@@ -37,7 +37,7 @@ def home():
         point_summary = get_user_point_summary(g.current_user.id)
 
     return render_template(
-        "public/home.html",
+        "tamu/home.html",
         impact=impact,
         brands=brands,
         locations=locations,
@@ -65,7 +65,7 @@ def products():
 
     items = query.order_by(Product.name.asc()).all()
     return render_template(
-        "public/products.html",
+        "tamu/products.html",
         products=items,
         categories=("Semua",) + PRODUCT_CATEGORIES,
         selected_category=selected_category,
@@ -77,7 +77,7 @@ def products():
 def product_detail(product_id: int):
     """Detail produk & panduan penyiapan kemasan."""
     product = Product.query.filter_by(id=product_id, is_active=True).first_or_404()
-    return render_template("public/product_detail.html", product=product)
+    return render_template("tamu/product_detail.html", product=product)
 
 
 @public_bp.route("/lokasi")
@@ -99,7 +99,7 @@ def locations():
 
     locations_json = [loc.to_dict() for loc in filtered]
     return render_template(
-        "public/locations.html",
+        "tamu/locations.html",
         locations=filtered,
         locations_json=locations_json,
         materials=("Semua",) + SUPPORTED_MATERIALS,
@@ -119,7 +119,7 @@ def education():
 
     articles = query.order_by(Article.published_at.desc(), Article.created_at.desc()).all()
     return render_template(
-        "public/education.html",
+        "tamu/education.html",
         articles=articles,
         topics=("Semua",) + EDUCATION_TOPICS,
         selected_topic=selected_topic,
@@ -132,7 +132,7 @@ def article_detail(article_id: int):
     article = Article.query.filter_by(id=article_id, status=ARTICLE_STATUS_PUBLISHED).first()
     if article is None:
         abort(404)
-    return render_template("public/article_detail.html", article=article)
+    return render_template("tamu/article_detail.html", article=article)
 
 
 @public_bp.route("/dampak")
@@ -142,36 +142,36 @@ def impact():
     if period not in ("all", "month", "3months", "year"):
         period = "all"
     stats = compute_platform_impact(period)
-    return render_template("public/impact.html", impact=stats, selected_period=period)
+    return render_template("tamu/impact.html", impact=stats, selected_period=period)
 
 
 @public_bp.route("/mitra")
 def partners():
     """Daftar brand mitra aktif dan ringkasan program take-back (FR-14)."""
     brands = BrandProfile.query.filter_by(is_active=True).order_by(BrandProfile.brand_name.asc()).all()
-    return render_template("public/partners.html", brands=brands)
+    return render_template("tamu/partners.html", brands=brands)
 
 
 @public_bp.route("/tentang")
 def about():
-    return render_template("public/static_page.html", page_key="tentang")
+    return render_template("tamu/static_page.html", page_key="tentang")
 
 
 @public_bp.route("/kontak")
 def contact():
-    return render_template("public/static_page.html", page_key="kontak")
+    return render_template("tamu/static_page.html", page_key="kontak")
 
 
 @public_bp.route("/faq")
 def faq():
-    return render_template("public/static_page.html", page_key="faq")
+    return render_template("tamu/static_page.html", page_key="faq")
 
 
 @public_bp.route("/syarat-ketentuan")
 def terms():
-    return render_template("public/static_page.html", page_key="syarat")
+    return render_template("tamu/static_page.html", page_key="syarat")
 
 
 @public_bp.route("/kebijakan-privasi")
 def privacy():
-    return render_template("public/static_page.html", page_key="privasi")
+    return render_template("tamu/static_page.html", page_key="privasi")
