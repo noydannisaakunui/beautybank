@@ -19,19 +19,31 @@ from beautybank.utils.formatting import (
     format_weight_id,
     status_badge_class,
 )
-from config import CONFIG_MAP
+from config import CONFIG_MAP, DATA_DIR, IS_VERCEL
 
 
 def create_app(config_name: str | None = None) -> Flask:
     """Bangun dan konfigurasi instance Flask Beauty Bank."""
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(
+        __name__,
+        instance_relative_config=True,
+        instance_path=str(DATA_DIR) if IS_VERCEL else None,
+    )
 
-    env_name = config_name or os.environ.get("FLASK_ENV", "development")
+    default_env = "production" if IS_VERCEL else "development"
+    env_name = config_name or os.environ.get("FLASK_ENV", default_env)
     app.config.from_object(CONFIG_MAP.get(env_name, CONFIG_MAP["development"]))
 
     # Pastikan folder instance & upload tersedia
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     Path(app.config["UPLOAD_ROOT"]).mkdir(parents=True, exist_ok=True)
+
+    # PostgreSQL di serverless: cek koneksi dulu & matikan prepared statement (aman untuk pooler)
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+            "pool_pre_ping": True,
+            "connect_args": {"prepare_threshold": None},
+        }
 
     # Inisialisasi database
     db.init_app(app)
@@ -100,5 +112,10 @@ def create_app(config_name: str | None = None) -> Flask:
     with app.app_context():
         db.create_all()
         ensure_default_point_rates()
+
+    if app.config["SEED_DEMO"]:
+        from scripts.seed_dev import seed_development_data
+
+        seed_development_data(app)
 
     return app
