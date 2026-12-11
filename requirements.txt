@@ -13,3 +13,4 @@ pytest
 SQLAlchemy
 typing_extensions
 Werkzeug
+psycopg[binary]
